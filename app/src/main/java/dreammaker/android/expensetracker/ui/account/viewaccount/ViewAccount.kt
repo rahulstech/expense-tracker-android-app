@@ -57,6 +57,7 @@ import dreammaker.android.expensetracker.ui.component.SnackBarVisualsImpl
 import dreammaker.android.expensetracker.ui.component.YesNoDialog
 import dreammaker.android.expensetracker.ui.navigation.AppDestination
 import dreammaker.android.expensetracker.ui.navigation.NavigationEvent
+import dreammaker.android.expensetracker.util.getTextColor
 import dreammaker.android.expensetracker.util.toCurrencyString
 import kotlinx.coroutines.delay
 import rahulstech.android.expensetracker.domain.model.Account
@@ -119,13 +120,15 @@ fun ViewAccountRoute(
             onNavigate(NavigationEvent.To(AppDestination.EditAccount(it.id)))
         },
         onViewHistory = {
-            onNavigate(NavigationEvent.To(AppDestination.ViewAccountHistory(it.id)))
+            onNavigate(NavigationEvent.To(AppDestination.HistoryList(AppDestination.HistoryList.Mode.Account(it.id))))
         },
         onSendMoney = {
-            onNavigate(NavigationEvent.To(AppDestination.AddTransfer(it.id)))
+            onNavigate(
+                NavigationEvent.To(AppDestination.HistoryInput.addForAccount(it.id, AppDestination.HistoryInput.Type.TRANSFER)))
         },
         onAddHistory = {
-            onNavigate(NavigationEvent.To(AppDestination.AddCreditDebit(it.id)))
+            onNavigate(
+                NavigationEvent.To(AppDestination.HistoryInput.addForAccount(it.id, AppDestination.HistoryInput.Type.CREDIT_DEBIT)))
         },
         onUiEvent = { event ->
             viewModel.handleUiEvent(event)
@@ -208,7 +211,6 @@ fun ViewAccountScreen(
 
             is ViewAccountDialog.DeleteError -> {
                 DeleteErrorDialogComponent(
-                    cause = uiState.showDialog.cause,
                     onDismiss = { onUiEvent(ViewAccountUiEvent.DismissDialog) }
                 )
             }
@@ -277,15 +279,25 @@ fun AccountDetailsComponent(
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(account.name, style = MaterialTheme.typography.titleLarge)
+        Text(
+            account.name,
+            style = MaterialTheme.typography.titleLarge
+        )
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        Text(account.balance.toCurrencyString(), style = MaterialTheme.typography.bodyLarge)
+        Text(
+            account.balance.toCurrencyString(),
+            style = MaterialTheme.typography.bodyLarge,
+            color = account.balance.getTextColor()
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -339,7 +351,6 @@ private fun PendingDeleteDialogComponent() {
 
 @Composable
 private fun DeleteErrorDialogComponent(
-    cause: Throwable,
     onDismiss: () -> Unit
 ) {
     MessageDialog(

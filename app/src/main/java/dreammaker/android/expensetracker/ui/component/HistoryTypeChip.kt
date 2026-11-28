@@ -1,63 +1,107 @@
 package dreammaker.android.expensetracker.ui.component
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import dreammaker.android.expensetracker.core.ui.ExpenseTrackerTheme
+import dreammaker.android.expensetracker.R
 import dreammaker.android.expensetracker.core.ui.LocalAppColor
 import rahulstech.android.expensetracker.domain.model.HistoryType
 
 
 @Immutable
-data class HistoryTypeChooserItem(
-    val type: HistoryType,
+data class HistoryTypeVisual(
+    val icon: Painter,
     val label: String,
-    val selected: Boolean,
-    val selectedContentColor: Color,
-    val unselectedContentColor: Color,
-    val selectedContainerColor: Color,
-    val unselectedContainerColor: Color,
+    val color: Color,
+    val onColor: Color,
 )
 
 @Composable
-fun HistoryTypeChooser(
-    items: List<HistoryTypeChooserItem>,
-    onSelect: (HistoryType)-> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        items.forEach { item ->
-            HistoryTypeChip(
-                labelText = item.label,
-                selected = item.selected,
-                onClick = { onSelect(item.type) },
-                selectedContainerColor = item.selectedContainerColor,
-                selectedContentColor = item.selectedContentColor,
-                unselectedContainerColor = item.unselectedContainerColor,
-                unselectedContentColor = item.unselectedContentColor,
+fun HistoryType.toVisual(): HistoryTypeVisual {
+    return when(this) {
+        HistoryType.CREDIT -> {
+            HistoryTypeVisual(
+                icon = painterResource(R.drawable.round_south_west),
+                label = stringResource(R.string.credit),
+                color = LocalAppColor.current.credit,
+                onColor = LocalAppColor.current.onCredit
+            )
+        }
+        HistoryType.DEBIT -> {
+            HistoryTypeVisual(
+                icon = painterResource(R.drawable.round_north_east),
+                label = stringResource(R.string.debit),
+                color = LocalAppColor.current.debit,
+                onColor = LocalAppColor.current.onDebit
+            )
+        }
+        HistoryType.TRANSFER -> {
+            HistoryTypeVisual(
+                icon = painterResource(R.drawable.round_swap_horiz),
+                label = stringResource(R.string.transfer),
+                color = LocalAppColor.current.transfer,
+                onColor = LocalAppColor.current.onTransfer
+            )
+        }
+        HistoryType.CREDIT_INCOME -> {
+            HistoryTypeVisual(
+                icon = painterResource(R.drawable.outline_trending_up),
+                label = stringResource(R.string.label_income),
+                color = LocalAppColor.current.credit,
+                onColor = LocalAppColor.current.onCredit
+            )
+        }
+        HistoryType.DEBIT_EXPENSE -> {
+            HistoryTypeVisual(
+                icon = painterResource(R.drawable.round_shopping_bag),
+                label = stringResource(R.string.label_expense),
+                color = LocalAppColor.current.debit,
+                onColor = LocalAppColor.current.onDebit
             )
         }
     }
 }
 
 @Composable
+fun HistoryType.Chip(
+    selected: Boolean,
+    onClick: ()-> Unit,
+    modifier: Modifier = Modifier,
+    labelStyle: TextStyle = LocalTextStyle.current
+) {
+    val visual = toVisual()
+    HistoryTypeChip(
+        icon = visual.icon,
+        labelText = visual.label,
+        selected = selected,
+        onClick = onClick,
+        labelStyle = labelStyle,
+        selectedContainerColor = visual.color,
+        selectedContentColor = visual.onColor,
+        unselectedContainerColor = Color.Transparent,
+        unselectedContentColor = visual.color,
+        modifier = modifier
+    )
+}
+
+@Composable
 fun HistoryTypeChip(
+    icon: Painter,
     labelText: String,
     selected: Boolean,
     onClick: ()-> Unit,
@@ -67,13 +111,21 @@ fun HistoryTypeChip(
     selectedContainerColor: Color = MaterialTheme.colorScheme.primary,
     unselectedContainerColor: Color = Color.Transparent,
     selectedContentColor: Color = MaterialTheme.colorScheme.onPrimary,
-    unselectedContentColor: Color = MaterialTheme.colorScheme.primary,
+    unselectedContentColor: Color = MaterialTheme.colorScheme.primary
 ) {
     FilterChip(
         modifier = modifier,
         enabled = enabled,
         selected = selected,
         onClick = onClick,
+        leadingIcon = {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = if (selected) selectedContentColor else unselectedContentColor,
+                modifier = Modifier.size(20.dp)
+            )
+        },
         label = {
             Text(
                 labelText,
@@ -90,39 +142,6 @@ fun HistoryTypeChip(
             containerColor = unselectedContainerColor,
             disabledContainerColor = if (selected) selectedContainerColor.copy(alpha = .38f) else unselectedContainerColor.copy(alpha = .38f)
         ),
-        border = BorderStroke(1.dp,selectedContainerColor)
+        border = BorderStroke(1.dp, selectedContainerColor)
     )
-}
-
-
-@PreviewLightDark
-@Composable
-fun HistoryTypeChooserPreview() {
-    ExpenseTrackerTheme {
-        Surface {
-            HistoryTypeChooser(
-                items = listOf(
-                    HistoryTypeChooserItem(
-                        type = HistoryType.CREDIT,
-                        label = "Credit",
-                        selected = false,
-                        selectedContentColor = LocalAppColor.current.onCredit,
-                        selectedContainerColor = LocalAppColor.current.credit,
-                        unselectedContentColor = LocalAppColor.current.credit,
-                        unselectedContainerColor = MaterialTheme.colorScheme.surface,
-                    ),
-                    HistoryTypeChooserItem(
-                        type = HistoryType.DEBIT,
-                        label = "Debit",
-                        selected = true,
-                        selectedContentColor = LocalAppColor.current.onDebit,
-                        selectedContainerColor = LocalAppColor.current.debit,
-                        unselectedContentColor = LocalAppColor.current.debit,
-                        unselectedContainerColor = MaterialTheme.colorScheme.surface,
-                    )
-                ),
-                onSelect = {}
-            )
-        }
-    }
 }

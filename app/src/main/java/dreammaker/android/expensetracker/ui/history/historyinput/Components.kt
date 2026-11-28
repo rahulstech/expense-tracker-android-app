@@ -2,18 +2,18 @@ package dreammaker.android.expensetracker.ui.history.historyinput
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,15 +21,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dreammaker.android.expensetracker.R
+import dreammaker.android.expensetracker.core.ui.ExpenseTrackerTheme
 import dreammaker.android.expensetracker.ui.component.AmountTextField
 import dreammaker.android.expensetracker.ui.component.AmountTextFiledColors
+import dreammaker.android.expensetracker.ui.component.HistoryTypeChip
 import dreammaker.android.expensetracker.ui.component.MessageDialog
 import dreammaker.android.expensetracker.ui.component.ProgressDialog
 import dreammaker.android.expensetracker.ui.component.YesNoDialog
+import dreammaker.android.expensetracker.ui.component.toVisual
 import rahulstech.android.expensetracker.domain.model.Account
 import rahulstech.android.expensetracker.domain.model.Group
+import rahulstech.android.expensetracker.domain.model.HistoryType
 
 @Composable
 fun NotesSection(
@@ -71,13 +76,10 @@ fun AmountSection(
     amountColor: Color = MaterialTheme.colorScheme.onSurface,
     typeChooser: (@Composable ()-> Unit)? = null
 ) {
-    Card(
+    Surface(
         modifier = modifier,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        elevation = CardDefaults.cardElevation(2.dp),
-        shape = MaterialTheme.shapes.medium
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = MaterialTheme.shapes.large
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -86,7 +88,7 @@ fun AmountSection(
             AmountTextField(
                 value = amount,
                 onValueChange = onAmountChange,
-                labelText = stringResource(R.string.amount),
+                placeholderText = stringResource(R.string.amount),
                 errorText = amountError,
                 colors = AmountTextFiledColors.defaultColors(
                     valueColor = amountColor,
@@ -180,5 +182,48 @@ fun HistoryInputDialogComponent(
         }
 
         else -> {}
+    }
+}
+
+
+@Composable
+fun HistoryTypeChooser(
+    types: List<HistoryType>,
+    selection: HistoryType,
+    onSelect: (HistoryType)-> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        types.forEach { type ->
+            val visual = type.toVisual()
+            HistoryTypeChip(
+                icon = visual.icon,
+                labelText = visual.label,
+                selected = selection == type,
+                onClick = { onSelect(type) },
+                selectedContainerColor = visual.color,
+                selectedContentColor = visual.onColor,
+                unselectedContainerColor = Color.Transparent,
+                unselectedContentColor = visual.color,
+            )
+        }
+    }
+}
+
+
+@PreviewLightDark
+@Composable
+private fun HistoryTypeChooserPreview() {
+    ExpenseTrackerTheme {
+        Surface {
+            HistoryTypeChooser(
+                types = HistoryType.entries,
+                selection = HistoryType.CREDIT_INCOME,
+                onSelect = {}
+            )
+        }
     }
 }

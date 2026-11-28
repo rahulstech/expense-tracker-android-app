@@ -91,23 +91,9 @@ dependencies {
     implementation libs.appcompat
     implementation libs.activity
 
-    // android navigation
-    implementation libs.navigation.fragment
-    implementation libs.navigation.ui
-
     // splash screen compat library, this is useful when app minsdk is below 31
     // starting from android sdk 31 it has built in splashscreen api
     implementation libs.splashscreen
-
-    // ui
-    implementation libs.material
-    implementation libs.constraintlayout
-    implementation libs.viewpager2
-    implementation libs.recyclerview
-    implementation libs.cardview
-
-    // facebook shimmer
-    implementation libs.shimmereffect
 
     // hilt
     implementation libs.hilt.android
@@ -125,6 +111,8 @@ dependencies {
     implementation libs.androidx.hilt.navigation.compose
     implementation libs.androidx.compose.paging
     implementation libs.kotlinx.serializer
+    implementation libs.androidx.compose.material3
+    implementation libs.androidx.compose.paging
 
     // test
     androidTestImplementation libs.coroutine.test

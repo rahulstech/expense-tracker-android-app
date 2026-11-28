@@ -2,38 +2,11 @@ package dreammaker.android.expensetracker.ui.history.historyinput
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
-import dreammaker.android.expensetracker.ui.navigation.AppDestination
 import rahulstech.android.expensetracker.domain.model.Account
 import rahulstech.android.expensetracker.domain.model.Group
 import rahulstech.android.expensetracker.domain.model.History
 import rahulstech.android.expensetracker.domain.model.HistoryType
 import java.time.LocalDate
-
-sealed interface HistoryInputMode {
-
-    companion object {
-        fun fromRoute(route: AppDestination): HistoryInputMode =
-            when(route) {
-                is AppDestination.AddCreditDebit -> Add(route.accountId, route.groupId)
-                is AppDestination.EditCreditDebit -> Edit(route.historyId)
-                is AppDestination.AddTransfer -> Add(route.sourceAccountId)
-                is AppDestination.EditTransfer -> Edit(route.historyId)
-                is AppDestination.AddIncomeExpense -> Add(route.accountId)
-                is AppDestination.EditIncomeExpense -> Edit(route.historyId)
-                else -> {
-                    throw IllegalStateException("can not build HistoryInputMode from ${route.javaClass.simpleName}")
-                }
-            }
-    }
-
-    data class Add(
-        val accountId: Long? = null,
-        val groupId: Long? = null
-    ): HistoryInputMode
-
-    data class Edit(val historyId: Long): HistoryInputMode
-}
-
 
 sealed interface HistoryInputDialog {
 
@@ -103,53 +76,18 @@ data class HistoryInputUiState(
         val secondaryAccountId = destinationAccount?.id
         val groupId = group?.id
         val note = note.takeIf { it.isNotBlank() }
-
-        return when(type) {
-            HistoryType.CREDIT -> {
-                History.CreditHistory(
-                    id, date, amount, primaryAccountId!!, groupId, note
-                )
-            }
-
-            HistoryType.DEBIT -> {
-                History.DebitHistory(id, date, amount, primaryAccountId!!, groupId, note)
-            }
-
-            HistoryType.CREDIT_INCOME -> {
-                History.CreditIncomeHistory(
-                    id, date, amount, primaryAccountId!!, note
-                )
-            }
-
-            HistoryType.DEBIT_EXPENSE -> {
-                History.DebitExpenseHistory(
-                    id, date, amount, primaryAccountId!!, note
-                )
-            }
-
-            HistoryType.TRANSFER -> {
-                History.TransferHistory(
-                    id, date, amount, primaryAccountId!!, secondaryAccountId!!, note
-                )
-            }
-        }
+        return History(
+            id = id,
+            date = date,
+            type = type,
+            amount = amount,
+            primaryAccountId = primaryAccountId,
+            secondaryAccountId = secondaryAccountId,
+            groupId = groupId,
+            note = note
+        )
     }
 }
-
-
-@Immutable
-data class AccountState(
-    val isLoading: Boolean = false,
-    val allAccounts: List<Account> = emptyList(),
-    val recentAccounts: List<Account> = emptyList()
-)
-
-@Immutable
-data class GroupState(
-    val isLoading: Boolean = false,
-    val allGroups: List<Group> = emptyList(),
-    val recentGroups: List<Group> = emptyList()
-)
 
 sealed interface HistoryInputUiEvent {
 
@@ -185,7 +123,7 @@ sealed interface HistoryInputUiEffect {
 }
 
 data class ValidationErrorResult(
-    @param:StringRes val amountError: Int? = null,
-    @param:StringRes val sourceAccountError: Int? = null,
-    @param:StringRes val destinationAccountError: Int? = null,
+    @field:StringRes val amountError: Int? = null,
+    @field:StringRes val sourceAccountError: Int? = null,
+    @field:StringRes val destinationAccountError: Int? = null,
 )

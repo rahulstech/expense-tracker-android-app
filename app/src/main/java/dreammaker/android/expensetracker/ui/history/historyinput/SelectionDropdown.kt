@@ -84,10 +84,9 @@ fun <T> SelectionDropdown(
             onExpandedChange = { expanded = it }
         ) {
             Row(
-                modifier = Modifier
+                modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable)
                     .fillMaxWidth()
                     .height(64.dp)
-                    .menuAnchor(MenuAnchorType.PrimaryNotEditable)
                     .border(
                         color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant,
                         width = if (error != null) 2.dp else 1.dp,
@@ -155,20 +154,18 @@ fun <T> SelectionDropdown(
                 }
             }
 
-            if (expanded) {
-                ExposedDropdownMenu(
-                    expanded = true,
-                    onDismissRequest = { expanded = false }
-                ) {
-                    data.options.forEach { option ->
-                        DropdownMenuItem(
-                            text = { Text(labelProvider(option)) },
-                            onClick = {
-                                onOptionSelected(option)
-                                expanded = false
-                            }
-                        )
-                    }
+            ExposedDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+                data.options.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(labelProvider(option)) },
+                        onClick = {
+                            onOptionSelected(option)
+                            expanded = false
+                        }
+                    )
                 }
             }
         }
@@ -234,8 +231,8 @@ private fun QuickOptionChip(
         },
         shape = MaterialTheme.shapes.extraLarge,
         colors = SuggestionChipDefaults.suggestionChipColors(
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-            labelColor = MaterialTheme.colorScheme.onTertiaryContainer
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            labelColor = MaterialTheme.colorScheme.onSurfaceVariant
         ),
         border = null,
         modifier = Modifier.widthIn(max = 120.dp)

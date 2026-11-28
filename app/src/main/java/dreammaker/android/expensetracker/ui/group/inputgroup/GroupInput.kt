@@ -123,7 +123,7 @@ fun GroupInputScreen(
                     stringResource(R.string.title_edit_group)
                 }
                 else {
-                    stringResource(R.string.title_create_group)
+                    stringResource(R.string.label_create_group)
                 }
             )
         },
@@ -154,7 +154,6 @@ fun GroupInputScreen(
         when (uiState.showDialog) {
             is GroupInputDialogType.SaveError -> {
                 GroupSaveErrorDialogComponent(
-                    cause = uiState.showDialog.cause,
                     onDismiss = { onUiEvent(GroupInputUiEvent.DismissDialog) }
                 )
             }
@@ -240,7 +239,6 @@ fun GroupSavingProgressDialogComponent() {
 
 @Composable
 fun GroupSaveErrorDialogComponent(
-    cause: Throwable,
     onDismiss: ()-> Unit
 ) {
     MessageDialog(
@@ -256,7 +254,7 @@ fun AddMoreGroupDialogComponent(
     onDiscard: ()-> Unit,
 ) {
     YesNoDialog(
-        body = stringResource(R.string.message_add_more_group),
+        header = stringResource(R.string.label_add_more),
         onYes = onAddMore,
         onNo = onDiscard,
         onDismissRequest = onDiscard

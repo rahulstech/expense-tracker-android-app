@@ -1,13 +1,11 @@
 package dreammaker.android.expensetracker.ui.history.historyinput
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,7 +13,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -23,15 +20,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dreammaker.android.expensetracker.R
 import dreammaker.android.expensetracker.core.ui.ExpenseTrackerTheme
-import dreammaker.android.expensetracker.core.ui.LocalAppColor
 import dreammaker.android.expensetracker.core.ui.component.NavigationUpIcon
 import dreammaker.android.expensetracker.core.ui.component.ScreenScaffold
 import dreammaker.android.expensetracker.core.ui.component.TopBarIconAction
 import dreammaker.android.expensetracker.core.ui.helper.PreviewScreen
 import dreammaker.android.expensetracker.ui.component.DatePicker
 import dreammaker.android.expensetracker.ui.component.FullScreenLoading
-import dreammaker.android.expensetracker.ui.component.HistoryTypeChooser
-import dreammaker.android.expensetracker.ui.component.HistoryTypeChooserItem
 import dreammaker.android.expensetracker.ui.component.SnackBarCallback
 import dreammaker.android.expensetracker.ui.component.SnackBarVisualsImpl
 import dreammaker.android.expensetracker.ui.navigation.AppDestination
@@ -45,59 +39,12 @@ import java.time.LocalDate
 
 
 @Composable
-fun IncomeExpenseInputRoute(
-    snackBarCallback: SnackBarCallback,
-    onNavigation: (NavigationEvent)-> Unit,
-    viewModel: CreditDebitViewModel = hiltViewModel()
-) {
-    val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(Unit) {
-        viewModel.uiEffect.collectLatest { effect ->
-            when(effect) {
-                is HistoryInputUiEffect.ShowLoadErrorAndExit -> {
-                    snackBarCallback(
-                        SnackBarVisualsImpl(context.getString(R.string.message_load_error), withDismissAction = true),
-                        null, null
-                    )
-                    onNavigation(NavigationEvent.Exit)
-                }
-                is HistoryInputUiEffect.ShowNotFoundAndExit -> {
-                    snackBarCallback(
-                        SnackBarVisualsImpl(context.getString(R.string.message_history_not_found), withDismissAction = true),
-                        null, null
-                    )
-                    onNavigation(NavigationEvent.Exit)
-                }
-                is HistoryInputUiEffect.ShowSaveSuccessful -> {
-                    snackBarCallback(
-                        SnackBarVisualsImpl(context.getString(R.string.message_save_successful)),
-                        null, null
-                    )
-                    if (effect.exit) {
-                        onNavigation(NavigationEvent.Exit)
-                    }
-                }
-            }
-        }
-    }
-
-    IncomeExpenseInputScreen(
-        uiState = uiState,
-        onNavUp = { onNavigation(NavigationEvent.Up) },
-        onExit = { onNavigation(NavigationEvent.Exit) },
-        onAddNewAccount = { onNavigation(NavigationEvent.To(AppDestination.AddAccount)) },
-        onUiEvent = { viewModel.handleUiEvent(it) }
-    )
-}
-
-@Composable
-private fun IncomeExpenseInputScreen(
+fun IncomeExpenseInputScreen(
     uiState: HistoryInputUiState,
     onNavUp: ()-> Unit,
     onExit: ()-> Unit,
     onAddNewAccount: () -> Unit,
+    onAddNewGroup: () -> Unit,
     onUiEvent: (HistoryInputUiEvent)-> Unit,
 ) {
     ScreenScaffold(
@@ -126,6 +73,7 @@ private fun IncomeExpenseInputScreen(
                 uiState = uiState,
                 onUiEvent = onUiEvent,
                 onAddNewAccount = onAddNewAccount,
+                onAddNewGroup = onAddNewGroup,
             )
         }
 
@@ -148,11 +96,11 @@ private fun IncomeExpenseInputForm(
     uiState: HistoryInputUiState,
     onUiEvent: (HistoryInputUiEvent) -> Unit,
     onAddNewAccount: () -> Unit,
+    onAddNewGroup: ()-> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
@@ -171,26 +119,8 @@ private fun IncomeExpenseInputForm(
                 amountError = uiState.amountError?.let{ stringResource(it) },
                 typeChooser = {
                     HistoryTypeChooser(
-                        items = listOf(
-                            HistoryTypeChooserItem(
-                                type = HistoryType.CREDIT,
-                                label = stringResource(R.string.credit),
-                                selected = uiState.type == HistoryType.CREDIT,
-                                selectedContentColor = LocalAppColor.current.onCredit,
-                                selectedContainerColor = LocalAppColor.current.credit,
-                                unselectedContentColor = LocalAppColor.current.credit,
-                                unselectedContainerColor = Color.Transparent,
-                            ),
-                            HistoryTypeChooserItem(
-                                type = HistoryType.DEBIT,
-                                label = stringResource(R.string.debit),
-                                selected = uiState.type == HistoryType.DEBIT,
-                                selectedContentColor = LocalAppColor.current.onDebit,
-                                selectedContainerColor = LocalAppColor.current.debit,
-                                unselectedContentColor = LocalAppColor.current.debit,
-                                unselectedContainerColor = Color.Transparent,
-                            )
-                        ),
+                        types = listOf(HistoryType.CREDIT_INCOME, HistoryType.DEBIT_EXPENSE),
+                        selection = uiState.type,
                         onSelect = {
                             onUiEvent(HistoryInputUiEvent.HistoryTypeChange(it))
                         }
@@ -218,6 +148,19 @@ private fun IncomeExpenseInputForm(
                 onAccountSelected = { onUiEvent(HistoryInputUiEvent.SourceAccountChange(it)) },
                 onAddNewAccount = onAddNewAccount,
                 errorText = uiState.sourceAccountError?.let { stringResource(it) }
+            )
+        }
+
+        item {
+            GroupSelectionSection(
+                data = SelectionDropdownData(
+                    isLoading = uiState.isLoading,
+                    options = uiState.allGroups,
+                    quickOptions = uiState.recentGroups
+                ),
+                selectedGroup = uiState.group,
+                onGroupSelected = { onUiEvent(HistoryInputUiEvent.GroupChange(it)) },
+                onAddNewGroup = onAddNewGroup
             )
         }
     }
@@ -299,6 +242,7 @@ private fun IncomeExpenseInputScreenPreview() {
                 }
             },
             onAddNewAccount = {},
+            onAddNewGroup = {}
         )
     }
 }

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -57,6 +56,7 @@ import dreammaker.android.expensetracker.ui.component.SnackBarVisualsImpl
 import dreammaker.android.expensetracker.ui.component.YesNoDialog
 import dreammaker.android.expensetracker.ui.navigation.AppDestination
 import dreammaker.android.expensetracker.ui.navigation.NavigationEvent
+import dreammaker.android.expensetracker.util.getTextColor
 import dreammaker.android.expensetracker.util.toCurrencyString
 import kotlinx.coroutines.delay
 import rahulstech.android.expensetracker.domain.model.Account
@@ -114,10 +114,10 @@ fun ViewGroupRoute(
             onNavigate(NavigationEvent.To(AppDestination.EditGroup(it.id)))
         },
         onAddHistory = {
-            onNavigate(NavigationEvent.To(AppDestination.AddCreditDebit(groupId = it.id)))
+            onNavigate(NavigationEvent.To(AppDestination.HistoryInput.addForGroup(it.id, AppDestination.HistoryInput.Type.CREDIT_DEBIT)))
         },
         onViewHistory = {
-            onNavigate(NavigationEvent.To(AppDestination.ViewGroupHistory(it.id)))
+            onNavigate(NavigationEvent.To(AppDestination.HistoryList(AppDestination.HistoryList.Mode.Group(it.id))))
         },
         onUiEvent = viewModel::handleUiEvent
     )
@@ -132,7 +132,6 @@ fun ViewGroupScreen(
     onViewHistory: (Group)-> Unit,
     onUiEvent: (ViewGroupUiEvent)-> Unit,
 ) {
-
     ScreenScaffold (
         title = {
             TopBarTitle(stringResource(R.string.title_view_group))
@@ -234,25 +233,11 @@ fun GroupLoadingComponent() {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center
-        ) {
-
-            Box(
-                modifier = Modifier.size(64.dp)
-                    .clip(MaterialTheme.shapes.medium)
-                    .shimmer()
-            )
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Box(
-                modifier = Modifier.size(64.dp)
-                    .clip(MaterialTheme.shapes.medium)
-                    .shimmer()
-            )
-        }
+        Box(
+            modifier = Modifier.size(64.dp)
+                .clip(MaterialTheme.shapes.medium)
+                .shimmer()
+        )
     }
 }
 
@@ -266,15 +251,25 @@ fun GroupDetailsComponent(
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(group.name, style = MaterialTheme.typography.titleLarge)
+        Text(
+            group.name,
+            style = MaterialTheme.typography.titleLarge
+        )
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        Text(group.balance.toCurrencyString(), style = MaterialTheme.typography.bodyLarge)
+        Text(
+            group.balance.toCurrencyString(),
+            style = MaterialTheme.typography.bodyLarge,
+            color = group.balance.getTextColor()
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 

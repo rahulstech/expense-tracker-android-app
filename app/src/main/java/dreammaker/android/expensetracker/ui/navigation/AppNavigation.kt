@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import dreammaker.android.expensetracker.ui.account.accountlist.AccountListRoute
 import dreammaker.android.expensetracker.ui.account.inputaccount.AccountInputRoute
 import dreammaker.android.expensetracker.ui.account.viewaccount.ViewAccountRoute
@@ -15,10 +16,11 @@ import dreammaker.android.expensetracker.ui.component.SnackBarCallback
 import dreammaker.android.expensetracker.ui.group.groupslist.GroupListRoute
 import dreammaker.android.expensetracker.ui.group.inputgroup.GroupInputRoute
 import dreammaker.android.expensetracker.ui.group.viewgroup.ViewGroupRoute
-import dreammaker.android.expensetracker.ui.history.historyinput.CreditDebitInputRoute
-import dreammaker.android.expensetracker.ui.history.historyinput.IncomeExpenseInputRoute
-import dreammaker.android.expensetracker.ui.history.historyinput.TransferInputRoute
+import dreammaker.android.expensetracker.ui.history.historieslist.HistoryListRoute
+import dreammaker.android.expensetracker.ui.history.historyinput.HistoryInputRoute
+import dreammaker.android.expensetracker.ui.history.viewhistory.ViewHistoryRoute
 import dreammaker.android.expensetracker.ui.home.HomeRoute
+import kotlin.reflect.typeOf
 
 @Composable
 fun AppNavigation(
@@ -117,52 +119,33 @@ fun AppNavigation(
 
         // routes of history
 
-        composable<AppDestination.AddCreditDebit> {
-            CreditDebitInputRoute(
+        composable<AppDestination.HistoryInput>(
+            typeMap = mapOf(
+                typeOf<AppDestination.HistoryInput.Mode>() to HistoryInputModeNavType
+            )
+        ) { backStack ->
+            val route: AppDestination.HistoryInput = backStack.toRoute()
+            HistoryInputRoute(
+                route = route,
                 snackBarCallback = snackBarCallback,
                 onNavigation = navigationHandler
             )
         }
 
-        composable<AppDestination.EditCreditDebit> {
-            CreditDebitInputRoute(
+        composable<AppDestination.HistoryList>(
+            typeMap = mapOf(typeOf<AppDestination.HistoryList.Mode>() to HistoryListViewModeNavType)
+        ) {
+            HistoryListRoute(
+                snackBarCallback = snackBarCallback,
+                onNavigate = navigationHandler
+            )
+        }
+
+        composable<AppDestination.ViewHistoryDetails> {
+            ViewHistoryRoute(
                 snackBarCallback = snackBarCallback,
                 onNavigation = navigationHandler
             )
         }
-
-        composable<AppDestination.AddTransfer> {
-            TransferInputRoute(
-                snackBarCallback = snackBarCallback,
-                onNavigation = navigationHandler
-            )
-        }
-
-        composable<AppDestination.EditTransfer> {
-            TransferInputRoute(
-                snackBarCallback = snackBarCallback,
-                onNavigation = navigationHandler
-            )
-        }
-
-        composable<AppDestination.AddIncomeExpense> {
-            IncomeExpenseInputRoute(
-                snackBarCallback = snackBarCallback,
-                onNavigation = navigationHandler
-            )
-        }
-
-        composable<AppDestination.EditIncomeExpense> {
-            IncomeExpenseInputRoute(
-                snackBarCallback = snackBarCallback,
-                onNavigation = navigationHandler
-            )
-        }
-
-        composable<AppDestination.ViewAccountHistory> {  }
-
-        composable<AppDestination.ViewGroupHistory> { }
-
-        composable<AppDestination.ViewHistoryDetails> { }
     }
 }

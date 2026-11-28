@@ -18,6 +18,7 @@
     <string name="credit">Credit</string>
     <string name="debit">Debit</string>
     <string name="label_today">Today</string>
+    <string name="label_yesterday">Yesterday</string>
     <string name="delete">Delete</string>
 
     <!-- messages related to define operation status -->
@@ -38,8 +39,8 @@
     <string name="menu_title_view_history_monthly">Monthly</string>
     <string name="menu_title_app_data">App Data</string>
     <string name="menu_title_sort_history">Sort</string>
-    <string name="menu_title_sort_old_first">Old First</string>
-    <string name="menu_title_sort_new_first">New First</string>
+    <string name="label_sort_old_first">Old First</string>
+    <string name="label_sort_new_first">New First</string>
     <string name="menu_title_set_default">Set Default</string>
 
     <!-- labels -->
@@ -50,7 +51,9 @@
     <string name="label_view">View</string>
     <string name="label_history_type_credit">Credit</string>
     <string name="label_history_type_debit">Debit</string>
-    <string name="label_history_type_transfer">Transfer</string>
+    <string name="transfer">Transfer</string>
+    <string name="label_income">Income</string>
+    <string name="label_expense">Expense</string>
     <string name="label_history_item_source_account">From</string>
     <string name="label_history_item_destination_account">In</string>
     <string name="label_view_history">View History</string>
@@ -96,15 +99,15 @@
     <string name="label_exit_selection">exit selection</string>
 
 
-    <string name="title_history_list">History</string>
+    <string name="label_history">History</string>
     <string name="title_input_history_create">New History</string>
     <string name="label_empty_account_list">No Account</string>
     <string name="title_account_list">Accounts</string>
     <string name="title_view_account">Account Details</string>
     <string name="title_edit_account">Edit Account</string>
-    <string name="title_create_account">Create Account</string>
+    <string name="label_create_account">Create Account</string>
     <string name="title_input_history_edit">Edit History</string>
-    <string name="title_create_group">Create Group</string>
+    <string name="label_create_group">Create Group</string>
     <string name="title_edit_group">Edit Group</string>
     <string name="title_groups_list">Groups</string>
     <string name="title_view_group">Group Details</string>
@@ -216,4 +219,20 @@
 
     <string name="symbol_rupee">\u20B9</string>
 
+    <string name="label_date">Date</string>
+    <string name="label_month">Month</string>
+    <string name="label_date_start">Date Start</string>
+    <string name="label_date_end">Date End</string>
+
+
+    <string name="label_date_choice_date">Date</string>
+    <string name="label_date_choice_month">Month</string>
+    <string name="label_date_choice_year">Year</string>
+    <string name="label_date_choice_custom">Custom</string>
+    <string name="ok">OK</string>
+
+    <string name="label_total_income">Total Income</string>
+    <string name="label_total_expense">Total Expense</string>
+    <string name="label_total_transaction">Total Transaction</string>
+    <string name="label_financial_summary">Financial Summary</string>
 </resources>

@@ -65,12 +65,13 @@ fun ScreenScaffold(
 
 @Composable
 fun NavigationUpIcon(
-    contentDescription: String = "navigation up",
+    icon: ImageVector = Icons.AutoMirrored.Default.ArrowBack,
+    contentDescription: String? = null,
     onClick: ()-> Unit,
 ) {
     IconButton(onClick = onClick) {
         Icon(
-            Icons.AutoMirrored.Default.ArrowBack,
+            icon,
             contentDescription = contentDescription
         )
     }
@@ -82,7 +83,7 @@ fun TopBarTitle(title: String) {
         text = title,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        style = MaterialTheme.typography.titleMedium
+        style = MaterialTheme.typography.titleLarge
     )
 }
 

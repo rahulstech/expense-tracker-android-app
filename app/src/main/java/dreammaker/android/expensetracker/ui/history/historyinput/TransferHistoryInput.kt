@@ -1,13 +1,11 @@
 package dreammaker.android.expensetracker.ui.history.historyinput
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,59 +39,12 @@ import java.time.LocalDate
 
 
 @Composable
-fun TransferInputRoute(
-    snackBarCallback: SnackBarCallback,
-    onNavigation: (NavigationEvent)-> Unit,
-    viewModel: TransferViewModel = hiltViewModel()
-) {
-    val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(Unit) {
-        viewModel.uiEffect.collectLatest { effect ->
-            when(effect) {
-                is HistoryInputUiEffect.ShowLoadErrorAndExit -> {
-                    snackBarCallback(
-                        SnackBarVisualsImpl(context.getString(R.string.message_load_error), withDismissAction = true),
-                        null, null
-                    )
-                    onNavigation(NavigationEvent.Exit)
-                }
-                is HistoryInputUiEffect.ShowNotFoundAndExit -> {
-                    snackBarCallback(
-                        SnackBarVisualsImpl(context.getString(R.string.message_history_not_found), withDismissAction = true),
-                        null, null
-                    )
-                    onNavigation(NavigationEvent.Exit)
-                }
-                is HistoryInputUiEffect.ShowSaveSuccessful -> {
-                    snackBarCallback(
-                        SnackBarVisualsImpl(context.getString(R.string.message_save_successful)),
-                        null, null
-                    )
-                    if (effect.exit) {
-                        onNavigation(NavigationEvent.Exit)
-                    }
-                }
-            }
-        }
-    }
-
-    TransferInputScreen(
-        uiState = uiState,
-        onNavUp = { onNavigation(NavigationEvent.Up) },
-        onExit = { onNavigation(NavigationEvent.Exit) },
-        onAddNewAccount = { onNavigation(NavigationEvent.To(AppDestination.AddAccount)) },
-        onUiEvent = { viewModel.handleUiEvent(it) }
-    )
-}
-
-@Composable
 fun TransferInputScreen(
     uiState: HistoryInputUiState,
     onNavUp: ()-> Unit,
     onExit: ()-> Unit,
     onAddNewAccount: () -> Unit,
+    onAddNewGroup: () -> Unit,
     onUiEvent: (HistoryInputUiEvent)-> Unit,
 ) {
     ScreenScaffold(
@@ -122,6 +73,7 @@ fun TransferInputScreen(
                 uiState = uiState,
                 onUiEvent = onUiEvent,
                 onAddNewAccount = onAddNewAccount,
+                onAddNewGroup = onAddNewGroup
             )
         }
 
@@ -143,10 +95,10 @@ private fun TransferInputForm(
     uiState: HistoryInputUiState,
     onUiEvent: (HistoryInputUiEvent) -> Unit,
     onAddNewAccount: () -> Unit,
+    onAddNewGroup: ()-> Unit
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
@@ -200,6 +152,19 @@ private fun TransferInputForm(
                 onAccountSelected = { onUiEvent(HistoryInputUiEvent.DestinationAccountChange(it)) },
                 onAddNewAccount = onAddNewAccount,
                 errorText = uiState.destinationAccountError?.let { stringResource(it) }
+            )
+        }
+
+        item {
+            GroupSelectionSection(
+                data = SelectionDropdownData(
+                    isLoading = uiState.isLoading,
+                    options = uiState.allGroups,
+                    quickOptions = uiState.recentGroups
+                ),
+                selectedGroup = uiState.group,
+                onGroupSelected = { onUiEvent(HistoryInputUiEvent.GroupChange(it)) },
+                onAddNewGroup = onAddNewGroup
             )
         }
     }
@@ -264,6 +229,7 @@ fun TransferInputScreenPreview() {
             onNavUp = {},
             onExit = {},
             onAddNewAccount = {},
+            onAddNewGroup = {},
             onUiEvent = {}
         )
     }

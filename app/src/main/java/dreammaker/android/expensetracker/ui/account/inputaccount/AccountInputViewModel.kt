@@ -209,7 +209,7 @@ class AccountInputViewModel @Inject constructor(
     private fun validateInput(state: AccountInputUiState): ValidationErrorResult? {
         val balance = state.balance.toBigDecimalOrNull()
         val nameError: Int? = if (state.name.isBlank()) R.string.error_empty_input else null
-        val balanceError: Int? = if (state.balance.isNotBlank() && balance != null) R.string.error_non_numeric_input else null
+        val balanceError: Int? = if (state.balance.isNotBlank() && balance == null) R.string.error_non_numeric_input else null
 
         if (nameError == null && balanceError == null) {
             return null

@@ -65,19 +65,23 @@ fun AmountTextField(
     colors: AmountTextFiledColors = AmountTextFiledColors.defaultColors(),
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
     labelText: String? = null,
+    placeholderText: String = "0.00",
     errorText: String? = null
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier,
+        label = labelText?.let { text ->
+            { Text(text) }
+        },
         placeholder = {
             Text(
-                labelText ?: "0.00",
+                placeholderText,
                 style = textStyle,
-                textAlign = TextAlign.Center,
+                textAlign = if (labelText.isNullOrBlank()) TextAlign.Center else TextAlign.Start,
                 modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .5f)
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .6f)
             )
         },
         textStyle = textStyle,

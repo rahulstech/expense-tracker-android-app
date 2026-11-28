@@ -1,5 +1,6 @@
 package dreammaker.android.expensetracker.ui.group.groupslist
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -32,7 +33,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -50,6 +50,7 @@ import dreammaker.android.expensetracker.core.ui.component.ScreenScaffold
 import dreammaker.android.expensetracker.core.ui.helper.PreviewScreen
 import dreammaker.android.expensetracker.core.ui.helper.shimmer
 import dreammaker.android.expensetracker.ui.component.ETSearchField
+import dreammaker.android.expensetracker.ui.component.EmptyListComponent
 import dreammaker.android.expensetracker.ui.component.MessageDialog
 import dreammaker.android.expensetracker.ui.component.ProgressDialog
 import dreammaker.android.expensetracker.ui.component.SnackBarCallback
@@ -57,6 +58,8 @@ import dreammaker.android.expensetracker.ui.component.SnackBarVisualsImpl
 import dreammaker.android.expensetracker.ui.component.YesNoDialog
 import dreammaker.android.expensetracker.ui.navigation.AppDestination
 import dreammaker.android.expensetracker.ui.navigation.NavigationEvent
+import dreammaker.android.expensetracker.util.getTextColor
+import dreammaker.android.expensetracker.util.toCurrencyString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -118,6 +121,10 @@ fun GroupListScreen(
     onViewGroup: (Group)-> Unit,
     onUiEvent: (GroupListUiEvent)-> Unit,
 ) {
+    BackHandler(uiState.isSelectingGroups) {
+        onUiEvent(GroupListUiEvent.ExitGroupSelection)
+    }
+
     ScreenScaffold(
         title = {
             if (uiState.isSelectingGroups) {
@@ -157,7 +164,7 @@ fun GroupListScreen(
                         )
                     },
                     text = {
-                        Text(stringResource(R.string.add_new_group))
+                        Text(stringResource(R.string.label_create_group))
                     }
                 )
             }
@@ -166,18 +173,14 @@ fun GroupListScreen(
     ) {
 
         if (uiState.isLoading) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize()
-            ) {
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
                 items(count = 10, key = { -(it+1)*31 }) {
                     GroupLoadingItemComponent()
                 }
             }
         }
         else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize()
-            ) {
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
 
                 item {
                     ETSearchField(
@@ -236,7 +239,6 @@ fun GroupListScreen(
 
             is GroupListDialog.DeleteError -> {
                 DeleteErrorDialogComponent(
-                    cause = uiState.showDialog.cause,
                     onDismiss = { onUiEvent(GroupListUiEvent.DismissDialog) }
                 )
             }
@@ -275,17 +277,11 @@ fun GroupLoadingItemComponent() {
 
 @Composable
 fun EmptyGroupListComponent() {
-    Box(
+    EmptyListComponent(
+        label = stringResource(R.string.label_empty_group_list),
         modifier = Modifier.fillMaxSize()
             .padding(top = 32.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            stringResource(R.string.label_empty_group_list),
-            style = MaterialTheme.typography.displaySmall,
-            color = MaterialTheme.colorScheme.outline,
-        )
-    }
+    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -320,10 +316,11 @@ fun GroupItemComponent(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            group.balance.toString(), // TODO: use current format and text color for group balance in group list item
+            group.balance.toCurrencyString(),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodyLarge,
+            color = group.balance.getTextColor()
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -358,7 +355,6 @@ private fun PendingDeleteDialogComponent() {
 
 @Composable
 private fun DeleteErrorDialogComponent(
-    cause: Throwable,
     onDismiss: ()-> Unit,
 ) {
     MessageDialog(

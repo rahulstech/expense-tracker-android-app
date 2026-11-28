@@ -1,5 +1,6 @@
 package dreammaker.android.expensetracker.ui.account.accountlist
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -34,7 +35,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -51,12 +51,15 @@ import dreammaker.android.expensetracker.core.ui.component.ScreenScaffold
 import dreammaker.android.expensetracker.core.ui.helper.PreviewScreen
 import dreammaker.android.expensetracker.core.ui.helper.shimmer
 import dreammaker.android.expensetracker.ui.component.ETSearchField
+import dreammaker.android.expensetracker.ui.component.EmptyListComponent
 import dreammaker.android.expensetracker.ui.component.MessageDialog
 import dreammaker.android.expensetracker.ui.component.SnackBarCallback
 import dreammaker.android.expensetracker.ui.component.SnackBarVisualsImpl
 import dreammaker.android.expensetracker.ui.component.YesNoDialog
 import dreammaker.android.expensetracker.ui.navigation.AppDestination
 import dreammaker.android.expensetracker.ui.navigation.NavigationEvent
+import dreammaker.android.expensetracker.util.getTextColor
+import dreammaker.android.expensetracker.util.toCurrencyString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -111,6 +114,11 @@ fun AccountListScreen(
     onViewAccount: (Account)-> Unit,
     onUiEvent: (AccountListUiEvent)-> Unit
 ) {
+
+    BackHandler(uiState.isSelectingAccounts) {
+        onUiEvent(AccountListUiEvent.ExitAccountsSelection)
+    }
+
     ScreenScaffold(
         title = {
             if (uiState.isSelectingAccounts) {
@@ -167,16 +175,15 @@ fun AccountListScreen(
             }
         }
         else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize()
-            ) {
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
 
                 item {
                     ETSearchField(
                         value = uiState.queryText,
                         onValueChange = { onUiEvent(AccountListUiEvent.AccountSearchTextChange(it)) },
                         placeholderText = stringResource(R.string.label_search_account_name),
-                        modifier = Modifier.fillMaxWidth().padding(16.dp)
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(16.dp)
                     )
                 }
 
@@ -219,7 +226,6 @@ fun AccountListScreen(
 
             is AccountListDialog.DeleteError -> {
                 DeleteErrorDialogComponent(
-                    cause = uiState.showDialog.cause,
                     onDismiss = { onUiEvent(AccountListUiEvent.DismissDialog) }
                 )
             }
@@ -256,13 +262,11 @@ fun AccountLoadingItemComponent() {
 
 @Composable
 fun EmptyAccountListComponent() {
-    Box(
+    EmptyListComponent(
+        label = stringResource(R.string.label_empty_account_list),
         modifier = Modifier.fillMaxSize()
             .padding(top = 32.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text = stringResource(R.string.label_empty_account_list), style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.outline)
-    }
+    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -289,15 +293,18 @@ fun AccountItemComponent(
             account.name,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Bold
+        )
 
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            account.balance.toString(),  // TODO: use current format and text color for account balance in account list item
+            account.balance.toCurrencyString(),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodyLarge,
+            color = account.balance.getTextColor()
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -334,7 +341,6 @@ fun PendingDeleteDialogComponent() {
 
 @Composable
 fun DeleteErrorDialogComponent(
-    cause: Throwable,
     onDismiss: () -> Unit
 ) {
     MessageDialog(

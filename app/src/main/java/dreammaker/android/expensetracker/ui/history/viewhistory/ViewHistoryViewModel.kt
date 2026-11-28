@@ -18,7 +18,7 @@ import rahulstech.android.expensetracker.domain.model.History
 import javax.inject.Inject
 
 @HiltViewModel
-class ViewHistoryItemViewModel @Inject constructor(
+class ViewHistoryViewModel @Inject constructor(
     private val historyRepo: HistoryRepository
 ): ViewModel() {
 

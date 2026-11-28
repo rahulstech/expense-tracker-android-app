@@ -118,7 +118,7 @@ fun AccountInputScreen(
                 TopBarTitle(stringResource(R.string.title_edit_account))
             }
             else {
-                TopBarTitle(stringResource(R.string.title_create_account))
+                TopBarTitle(stringResource(R.string.label_create_account))
             }
         },
         actions = {
@@ -156,7 +156,6 @@ fun AccountInputScreen(
 
             is AccountInputDialog.SaveError -> {
                 SaveErrorDialogComponent(
-                    cause = uiState.showDialog.cause,
                     onDismiss = { onUiEvent(AccountInputUiEvent.DismissDialog) },
                 )
             }
@@ -231,7 +230,6 @@ fun PendingSaveDialogComponent() {
 
 @Composable
 fun SaveErrorDialogComponent(
-    cause: Throwable,
     onDismiss: ()-> Unit
 ) {
     MessageDialog(
@@ -247,7 +245,7 @@ fun AddMoreDialogComponent(
     onDiscard: ()-> Unit,
 ) {
     YesNoDialog(
-        body = stringResource(R.string.message_add_more_account),
+        header = stringResource(R.string.label_add_more),
         onYes = onAddMore,
         onNo = onDiscard,
         onDismissRequest = onDiscard

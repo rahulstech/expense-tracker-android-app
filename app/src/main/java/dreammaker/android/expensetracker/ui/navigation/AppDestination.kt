@@ -32,35 +32,71 @@ sealed interface AppDestination {
     @Serializable
     data class ViewGroup(val groupId: Long): AppDestination
 
-    @Serializable
-    data class ViewAccountHistory(val accountId: Long): AppDestination
+
 
     @Serializable
-    data class ViewGroupHistory(val groupId: Long): AppDestination
+    class HistoryInput(
+        val mode: Mode,
+        val type: Type
+    ): AppDestination {
+
+        companion object {
+
+            fun add(type: Type): HistoryInput {
+                return HistoryInput(mode = Mode.Add(), type = type)
+            }
+
+            fun addForAccount(accountId: Long, type: Type): HistoryInput {
+                return HistoryInput(mode = Mode.Add(accountId = accountId), type = type)
+            }
+
+            fun addForGroup(groupId: Long, type: Type): HistoryInput {
+                return HistoryInput(mode = Mode.Add(groupId = groupId), type = type)
+            }
+
+            fun edit(historyId: Long, type: Type): HistoryInput {
+                return HistoryInput(mode = Mode.Edit(historyId), type = type)
+            }
+
+        }
+
+        @Serializable
+        enum class Type {
+            CREDIT_DEBIT,
+            TRANSFER,
+            INCOME_EXPENSE,
+        }
+
+        @Serializable
+        sealed interface Mode {
+
+            @Serializable
+            data class Add(val accountId: Long? = null, val groupId: Long? = null): Mode
+
+            @Serializable
+            data class Edit(val historyId: Long): Mode
+        }
+    }
+
+
+    @Serializable
+    data class HistoryList(val mode: Mode): AppDestination {
+
+        @Serializable
+        sealed interface Mode {
+
+            @Serializable
+            data class Account(val id: Long): Mode
+
+            @Serializable
+            data class Group(val id: Long): Mode
+
+            @Serializable
+            data object IncomeExpense: Mode
+        }
+
+    }
 
     @Serializable
     data class ViewHistoryDetails(val historyId: Long): AppDestination
-
-
-    @Serializable
-    sealed class HistoryInput: AppDestination
-
-
-    @Serializable
-    data class AddCreditDebit(val accountId: Long? = null, val groupId: Long? = null): HistoryInput()
-
-    @Serializable
-    data class EditCreditDebit(val historyId: Long): HistoryInput()
-
-    @Serializable
-    data class AddTransfer(val sourceAccountId: Long): HistoryInput()
-
-    @Serializable
-    data class EditTransfer(val historyId: Long): HistoryInput()
-
-    @Serializable
-    data class AddIncomeExpense(val accountId: Long? = null): HistoryInput()
-
-    @Serializable
-    data class EditIncomeExpense(val historyId: Long): HistoryInput()
 }
