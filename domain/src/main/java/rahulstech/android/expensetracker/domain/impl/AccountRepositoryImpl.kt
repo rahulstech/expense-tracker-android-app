@@ -65,7 +65,7 @@ class AccountRepositoryImpl @Inject constructor(
         return true
     }
 
-    override suspend fun creditAccountBalance(id: Long, amount: BigDecimal) {
+    override suspend fun increaseBalance(id: Long, amount: BigDecimal) {
         accountDao.findByIdFlow(id).first()?.let {
             val updatedAccount = it.copy(
                 balance = it.balance + amount,
@@ -76,7 +76,7 @@ class AccountRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun debitAccountBalance(id: Long, amount: BigDecimal) {
+    override suspend fun decreaseBalance(id: Long, amount: BigDecimal) {
         accountDao.findByIdFlow(id).first()?.let {
             val updatedAccount = it.copy(
                 balance = it.balance - amount,

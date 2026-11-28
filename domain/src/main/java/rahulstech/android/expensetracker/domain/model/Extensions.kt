@@ -26,116 +26,31 @@ fun GroupListModel.toGroup(): Group = Group(name,balance,id)
 
 fun HistoryEntity.toHistory(): History  {
     val historyType = HistoryType.valueOf(type)
-    return when(historyType) {
-        HistoryType.CREDIT -> {
-            History.CreditHistory(
-                id = id,
-                date = date,
-                amount = amount,
-                note = note,
-                primaryAccountId = primaryAccountId!!,
-                groupId = groupId,
-            )
-        }
-        HistoryType.DEBIT -> {
-            History.DebitHistory(
-                id = id,
-                date = date,
-                amount = amount,
-                note = note,
-                primaryAccountId = primaryAccountId!!,
-                groupId = groupId,
-            )
-        }
-        HistoryType.CREDIT_INCOME -> {
-            History.CreditIncomeHistory(
-                id = id,
-                date = date,
-                amount = amount,
-                note = note,
-                primaryAccountId = primaryAccountId!!,
-            )
-        }
-        HistoryType.DEBIT_EXPENSE -> {
-            History.DebitExpenseHistory(
-                id = id,
-                date = date,
-                amount = amount,
-                note = note,
-                primaryAccountId = primaryAccountId!!,
-            )
-        }
-        HistoryType.TRANSFER -> {
-            History.TransferHistory(
-                id = id,
-                date = date,
-                amount = amount,
-                note = note,
-                primaryAccountId = primaryAccountId!!,
-                secondaryAccountId = secondaryAccountId!!
-            )
-        }
-    }
+    return History(
+        id = id,
+        date = date,
+        amount = amount,
+        note = note,
+        primaryAccountId = primaryAccountId,
+        secondaryAccountId = secondaryAccountId,
+        groupId = groupId,
+        type = historyType,
+    )
 }
 
 fun HistoryDetails.toHistory(): History {
     val historyType = HistoryType.valueOf(history.type)
-    return when(historyType) {
-        HistoryType.CREDIT -> {
-            History.CreditHistory(
-                id = history.id,
-                date = history.date,
-                amount = history.amount,
-                note = history.note,
-                primaryAccountId = history.primaryAccountId!!,
-                groupId = history.groupId,
-                primaryAccount = primaryAccount?.toAccount() ?: Account.DELECTED,
-                group = group?.toGroup() ?: Group.DELETED
-            )
-        }
-        HistoryType.DEBIT -> {
-            History.DebitHistory(
-                id = history.id,
-                date = history.date,
-                amount = history.amount,
-                note = history.note,
-                primaryAccountId = history.primaryAccountId!!,
-                groupId = history.groupId,
-                primaryAccount = primaryAccount?.toAccount() ?: Account.DELECTED,
-                group = group?.toGroup() ?: Group.DELETED
-            )
-        }
-        HistoryType.CREDIT_INCOME -> {
-            History.CreditIncomeHistory(
-                id = history.id,
-                date = history.date,
-                amount = history.amount,
-                note = history.note,
-                primaryAccountId = history.primaryAccountId!!,
-                primaryAccount = primaryAccount?.toAccount() ?: Account.DELECTED,
-            )
-        }
-        HistoryType.DEBIT_EXPENSE -> {
-            History.DebitExpenseHistory(
-                id = history.id,
-                date = history.date,
-                amount = history.amount,
-                note = history.note,
-                primaryAccountId = history.primaryAccountId!!,
-                primaryAccount = primaryAccount?.toAccount() ?: Account.DELECTED,
-            )
-        }
-        HistoryType.TRANSFER -> {
-            History.TransferHistory(
-                id = history.id,
-                date = history.date,
-                amount = history.amount,
-                note = history.note,
-                primaryAccountId = history.primaryAccountId!!,
-                secondaryAccountId = history.secondaryAccountId!!,
-                primaryAccount = primaryAccount?.toAccount() ?: Account.DELECTED,
-                secondaryAccount = secondaryAccount?.toAccount() ?: Account.DELECTED
-            )
-        }
-    }
+    return History(
+        id = history.id,
+        date = history.date,
+        amount = history.amount,
+        note = history.note,
+        primaryAccountId = history.primaryAccountId,
+        secondaryAccountId = history.secondaryAccountId,
+        groupId = history.groupId,
+        type = historyType,
+        primaryAccount = primaryAccount?.toAccount(),
+        secondaryAccount = secondaryAccount?.toAccount(),
+        group = group?.toGroup()
+    )
 }

@@ -30,9 +30,9 @@ interface AccountRepository{
 
     suspend fun editAccount(account: Account): Boolean
 
-    suspend fun creditAccountBalance(id: Long, amount: BigDecimal)
+    suspend fun increaseBalance(id: Long, amount: BigDecimal)
 
-    suspend fun debitAccountBalance(id: Long, amount: BigDecimal)
+    suspend fun decreaseBalance(id: Long, amount: BigDecimal)
 
     suspend fun removeAccount(id: Long)
 

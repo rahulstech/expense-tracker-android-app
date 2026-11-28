@@ -22,9 +22,9 @@ interface GroupRepository {
 
     suspend fun editGroup(group: Group): Boolean
 
-    suspend fun creditGroupDue(id: Long, amount: BigDecimal)
+    suspend fun increaseBalance(id: Long, amount: BigDecimal)
 
-    suspend fun debitGroupDue(id: Long, amount: BigDecimal)
+    suspend fun decreaseBalance(id: Long, amount: BigDecimal)
 
     suspend fun removeGroup(id: Long)
 

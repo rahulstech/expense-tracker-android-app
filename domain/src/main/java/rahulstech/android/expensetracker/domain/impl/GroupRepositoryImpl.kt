@@ -60,7 +60,7 @@ class GroupRepositoryImpl @Inject constructor(
         return true
     }
 
-    override suspend fun creditGroupDue(id: Long, amount: BigDecimal) {
+    override suspend fun increaseBalance(id: Long, amount: BigDecimal) {
         val entity = groupDao.findByIdFlow(id).first()
         entity?.let {
             val updatedGroup = it.copy(
@@ -72,7 +72,7 @@ class GroupRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun debitGroupDue(id: Long, amount: BigDecimal) {
+    override suspend fun decreaseBalance(id: Long, amount: BigDecimal) {
         val entity = groupDao.findByIdFlow(id).first()
         entity?.let {
             val updatedGroup = it.copy(
