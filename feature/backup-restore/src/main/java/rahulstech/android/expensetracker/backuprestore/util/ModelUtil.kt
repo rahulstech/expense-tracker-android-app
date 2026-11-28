@@ -11,53 +11,23 @@ data class HistoryData(
     val type: HistoryType,
     val amount: Double,
     val date: LocalDate,
-    val primaryAccountId: Long?,
+    val primaryAccountId: Long? = null,
     val secondaryAccountId: Long? = null,
     val groupId: Long? = null,
     val note: String? = null,
 ) {
-    fun toHistory(): History = when(type) {
-        HistoryType.CREDIT -> {
-            History.CreditHistory(
-                id = id,
-                date = date,
-                amount = BigDecimal.ZERO,
-                primaryAccountId = primaryAccountId ?: 0,
-                groupId = groupId,
-                note = note
-            )
-        }
-        HistoryType.DEBIT -> {
-            History.DebitHistory(
-                id = id,
-                date = date,
-                amount = BigDecimal.ZERO,
-                primaryAccountId = primaryAccountId ?: 0,
-                groupId = groupId,
-                note = note
-            )
-        }
-        HistoryType.TRANSFER -> {
-            History.TransferHistory(
-                id = id,
-                date = date,
-                amount = BigDecimal.ZERO,
-                primaryAccountId = primaryAccountId ?: 0,
-                secondaryAccountId = secondaryAccountId ?: 0,
-                note = note
-            )
-        }
+    fun toHistory(): History {
+        return History(
+            id = id,
+            date = date,
+            amount = BigDecimal.ZERO,
+            primaryAccountId = primaryAccountId,
+            secondaryAccountId = secondaryAccountId,
+            groupId = groupId,
+            note = note,
+            type = type,
 
-        else -> {
-            History.TransferHistory(
-                id = id,
-                date = date,
-                amount = BigDecimal.ZERO,
-                primaryAccountId = primaryAccountId ?: 0,
-                secondaryAccountId = secondaryAccountId ?: 0,
-                note = note
             )
-        }
     }
 }
 
