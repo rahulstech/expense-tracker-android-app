@@ -53,7 +53,6 @@ fun DatePicker(
         val firstDayOfMonth = selectedDate.withDayOfMonth(1)
         (0 until selectedDate.lengthOfMonth()).map { firstDayOfMonth.plusDays(it.toLong()) }
     }
-
     val listState = rememberLazyListState()
 
     LaunchedEffect(selectedDate) {
@@ -86,7 +85,7 @@ fun DatePicker(
 
             DropdownSelector(
                 items = Month.entries.toList(),
-                onItemSelected = { month ->
+                onChange = { month ->
                     val newDate = try {
                         selectedDate.withMonth(month.value)
                     } catch (_: Exception) {
@@ -94,10 +93,11 @@ fun DatePicker(
                     }
                     onDateSelected(clampDate(newDate, minDate, maxDate))
                 },
-                anchor = { expanded ->
+                anchor = { expanded, onToggle ->
                     DropdownAnchor(
-                        selectedDate.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH),
-                        expanded = expanded
+                        selectedDate.month.getDisplayName(TextStyle.FULL, Locale.getDefault()),
+                        expanded = expanded,
+                        onClick = onToggle
                     )
                 },
                 itemContent = { month ->
@@ -112,7 +112,7 @@ fun DatePicker(
 
             DropdownSelector(
                 items = (minDate.year..maxDate.year).toList(),
-                onItemSelected = { year ->
+                onChange = { year ->
                     val newDate = try {
                         selectedDate.withYear(year)
                     } catch (_: Exception) {
@@ -120,10 +120,11 @@ fun DatePicker(
                     }
                     onDateSelected(clampDate(newDate, minDate, maxDate))
                 },
-                anchor = { expanded ->
+                anchor = { expanded, onToggle ->
                     DropdownAnchor(
                         selectedDate.year.toString(),
-                        expanded = expanded
+                        expanded = expanded,
+                        onClick = onToggle
                     )
                 },
                 itemContent = { year ->

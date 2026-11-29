@@ -4,7 +4,7 @@ import android.icu.util.Currency
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import dreammaker.android.expensetracker.core.ui.LocalAppColor
+import dreammaker.android.expensetracker.core.ui.ExpenseTrackerTheme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import java.math.BigDecimal
@@ -27,10 +27,10 @@ fun <T> Flow<T>.onFirst(action: suspend (T)-> Unit): Flow<T> = flow {
 @Composable
 fun BigDecimal.getTextColor(): Color {
     return if (this < BigDecimal.ZERO) {
-        LocalAppColor.current.debit
+        ExpenseTrackerTheme.appColor.debit
     }
     else if (this > BigDecimal.ZERO) {
-        LocalAppColor.current.credit
+        ExpenseTrackerTheme.appColor.credit
     }
     else {
         LocalTextStyle.current.color

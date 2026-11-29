@@ -26,11 +26,11 @@ enum class SortOrder(@field:StringRes val label: Int) {
 
 @Immutable
 data class HistoryListUiState(
-    val viewMode: AppDestination.HistoryList.Mode,
-    val sortBy: SortOrder = SortOrder.NEWEST_DATE_FIRST,
-    val showDateChooser: Boolean = false,
+    val listMode: AppDestination.HistoryList.Mode,
     val dateChooserResult: DateChooserResult = DateChooserResult.Month(YearMonth.now()),
     val selectedTypes: Set<HistoryType> = HistoryType.entries.toSet(),
+    val sortBy: SortOrder = SortOrder.NEWEST_DATE_FIRST,
+    val showDateChooser: Boolean = false,
     val isSelecting: Boolean = false,
     val selections: Set<Long> = emptySet(),
     val isDeleting: Boolean = false,
@@ -42,12 +42,12 @@ data class HistoryListUiState(
         dateStart = dateChooserResult.rangeStart
         dateEnd = dateChooserResult.rangeEnd
         types = selectedTypes.toList()
-        when(viewMode) {
+        when(listMode) {
             is AppDestination.HistoryList.Mode.Account -> {
-                accountIds = listOf(viewMode.id)
+                accountIds = listOf(listMode.id)
             }
             is AppDestination.HistoryList.Mode.Group -> {
-                groupIds = listOf(viewMode.id)
+                groupIds = listOf(listMode.id)
             }
             is AppDestination.HistoryList.Mode.IncomeExpense -> {}
         }

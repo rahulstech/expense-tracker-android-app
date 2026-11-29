@@ -61,12 +61,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dreammaker.android.expensetracker.R
-import dreammaker.android.expensetracker.core.ui.LocalAppColor
+import dreammaker.android.expensetracker.core.ui.ExpenseTrackerTheme
 import dreammaker.android.expensetracker.core.ui.helper.shimmer
 import dreammaker.android.expensetracker.ui.component.DatePicker
 import dreammaker.android.expensetracker.ui.component.MonthPicker
 import dreammaker.android.expensetracker.ui.component.toVisual
 import dreammaker.android.expensetracker.ui.model.HistoryListItem
+import dreammaker.android.expensetracker.ui.navigation.AppDestination
 import dreammaker.android.expensetracker.util.toCurrencyString
 import rahulstech.android.expensetracker.domain.model.History
 import rahulstech.android.expensetracker.domain.model.HistoryType
@@ -612,7 +613,8 @@ private fun YearPicker(
 }
 
 @Composable
-fun FinancialSummary(
+fun FinancialSummaryComponent(
+    listMode: AppDestination.HistoryList.Mode,
     summary: FinancialSummary,
     modifier: Modifier = Modifier,
 ) {
@@ -676,22 +678,24 @@ fun FinancialSummary(
                     )
 
                     // Row 1: Credit & Debit
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        SummaryKpiTile(
-                            label = stringResource(R.string.label_total_credit),
-                            amount = summary.totalCredit,
-                            amountColor = LocalAppColor.current.credit,
-                            modifier = Modifier.weight(1f)
-                        )
-                        SummaryKpiTile(
-                            label = stringResource(R.string.label_total_debit),
-                            amount = summary.totalDebit,
-                            amountColor = LocalAppColor.current.debit,
-                            modifier = Modifier.weight(1f)
-                        )
+                    if (listMode !is AppDestination.HistoryList.Mode.IncomeExpense) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            SummaryKpiTile(
+                                label = stringResource(R.string.label_total_credit),
+                                amount = summary.totalCredit,
+                                amountColor = ExpenseTrackerTheme.appColor.credit,
+                                modifier = Modifier.weight(1f)
+                            )
+                            SummaryKpiTile(
+                                label = stringResource(R.string.label_total_debit),
+                                amount = summary.totalDebit,
+                                amountColor = ExpenseTrackerTheme.appColor.debit,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
 
                     // Row 2: Income & Expense
@@ -702,13 +706,13 @@ fun FinancialSummary(
                         SummaryKpiTile(
                             label = stringResource(R.string.label_total_income),
                             amount = summary.totalIncome,
-                            amountColor = LocalAppColor.current.credit,
+                            amountColor = ExpenseTrackerTheme.appColor.credit,
                             modifier = Modifier.weight(1f)
                         )
                         SummaryKpiTile(
                             label = stringResource(R.string.label_total_expense),
                             amount = summary.totalExpense,
-                            amountColor = LocalAppColor.current.debit,
+                            amountColor = ExpenseTrackerTheme.appColor.debit,
                             modifier = Modifier.weight(1f)
                         )
                     }

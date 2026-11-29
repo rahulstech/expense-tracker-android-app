@@ -82,6 +82,16 @@ sealed interface AppDestination {
     @Serializable
     data class HistoryList(val mode: Mode): AppDestination {
 
+        companion object {
+
+            fun ofAccount(id: Long): HistoryList = HistoryList(Mode.Account(id))
+
+            fun ofGroup(id: Long): HistoryList = HistoryList(Mode.Group(id))
+
+            fun ofIncomeExpense(): HistoryList = HistoryList(Mode.IncomeExpense)
+
+        }
+
         @Serializable
         sealed interface Mode {
 

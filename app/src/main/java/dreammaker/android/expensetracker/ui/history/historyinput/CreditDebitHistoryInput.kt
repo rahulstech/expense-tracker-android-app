@@ -13,11 +13,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dreammaker.android.expensetracker.R
 import dreammaker.android.expensetracker.core.ui.ExpenseTrackerTheme
 import dreammaker.android.expensetracker.core.ui.component.NavigationUpIcon
@@ -26,12 +23,8 @@ import dreammaker.android.expensetracker.core.ui.component.TopBarIconAction
 import dreammaker.android.expensetracker.core.ui.helper.PreviewScreen
 import dreammaker.android.expensetracker.ui.component.DatePicker
 import dreammaker.android.expensetracker.ui.component.FullScreenLoading
-import dreammaker.android.expensetracker.ui.component.SnackBarCallback
-import dreammaker.android.expensetracker.ui.component.SnackBarVisualsImpl
 import dreammaker.android.expensetracker.ui.navigation.AppDestination
-import dreammaker.android.expensetracker.ui.navigation.NavigationEvent
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import rahulstech.android.expensetracker.domain.model.Account
 import rahulstech.android.expensetracker.domain.model.Group
@@ -100,6 +93,18 @@ private fun CreditDebitInputForm(
     onAddNewGroup: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+
+    val types = remember(uiState.inputType) {
+        when(uiState.inputType) {
+            AppDestination.HistoryInput.Type.INCOME_EXPENSE ->
+                listOf(HistoryType.CREDIT_INCOME, HistoryType.DEBIT_EXPENSE)
+            AppDestination.HistoryInput.Type.CREDIT_DEBIT ->
+                listOf(HistoryType.CREDIT, HistoryType.DEBIT)
+            else -> emptyList()
+        }
+    }
+
+
     LazyColumn(
         modifier = modifier.fillMaxSize()
             .padding(16.dp),
@@ -120,8 +125,8 @@ private fun CreditDebitInputForm(
                 amountError = uiState.amountError?.let{ stringResource(it) },
                 typeChooser = {
                     HistoryTypeChooser(
-                        types = listOf(HistoryType.CREDIT, HistoryType.DEBIT),
-                        selection = uiState.type,
+                        types = types,
+                        selection = uiState.historyType,
                         onSelect = {
                             onUiEvent(HistoryInputUiEvent.HistoryTypeChange(it))
                         }
@@ -189,6 +194,7 @@ fun CreditDebitInputScreenPreview() {
     var uiState by remember {
         mutableStateOf(
             HistoryInputUiState(
+                inputType = AppDestination.HistoryInput.Type.CREDIT_DEBIT,
                 isEditing = true,
                 isLoading = true,
                 id = 0L,
@@ -196,7 +202,7 @@ fun CreditDebitInputScreenPreview() {
                 group = null,
                 sourceAccount = null,
                 amount = "",
-                type = HistoryType.DEBIT,
+                historyType = HistoryType.DEBIT,
                 note = "",
             )
         )
@@ -212,7 +218,7 @@ fun CreditDebitInputScreenPreview() {
                 group = groups[0],
                 sourceAccount = accounts[0],
                 amount = "125.50",
-                type = HistoryType.DEBIT,
+                historyType = HistoryType.DEBIT,
                 note = "Grocery shopping at local market",
             )
         }

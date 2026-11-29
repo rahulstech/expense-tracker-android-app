@@ -30,7 +30,7 @@ fun CalenderItemChip(
                 color = if (isSelected) {
                     MaterialTheme.colorScheme.primary
                 } else {
-                    MaterialTheme.colorScheme.surface
+                    MaterialTheme.colorScheme.surfaceContainerHigh
                 },
                 shape = MaterialTheme.shapes.medium
             )

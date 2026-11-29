@@ -54,7 +54,8 @@ fun HistoryInputRoute(
     }
 
     when(route.type) {
-        AppDestination.HistoryInput.Type.CREDIT_DEBIT -> {
+        AppDestination.HistoryInput.Type.CREDIT_DEBIT,
+        AppDestination.HistoryInput.Type.INCOME_EXPENSE-> {
             CreditDebitInputScreen(
                 uiState = uiState,
                 onNavUp = { onNavigation(NavigationEvent.Up) },
@@ -66,16 +67,6 @@ fun HistoryInputRoute(
         }
         AppDestination.HistoryInput.Type.TRANSFER -> {
             TransferInputScreen(
-                uiState = uiState,
-                onNavUp = { onNavigation(NavigationEvent.Up) },
-                onExit = { onNavigation(NavigationEvent.Exit) },
-                onAddNewAccount = { onNavigation(NavigationEvent.To(AppDestination.AddAccount)) },
-                onAddNewGroup = { onNavigation(NavigationEvent.To(AppDestination.AddGroup)) },
-                onUiEvent = { viewModel.handleUiEvent(it) }
-            )
-        }
-        AppDestination.HistoryInput.Type.INCOME_EXPENSE -> {
-            IncomeExpenseInputScreen(
                 uiState = uiState,
                 onNavUp = { onNavigation(NavigationEvent.Up) },
                 onExit = { onNavigation(NavigationEvent.Exit) },

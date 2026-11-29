@@ -2,6 +2,7 @@ package dreammaker.android.expensetracker.ui.history.historyinput
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
+import dreammaker.android.expensetracker.ui.navigation.AppDestination
 import rahulstech.android.expensetracker.domain.model.Account
 import rahulstech.android.expensetracker.domain.model.Group
 import rahulstech.android.expensetracker.domain.model.History
@@ -21,7 +22,8 @@ sealed interface HistoryInputDialog {
 
 @Immutable
 data class HistoryInputUiState(
-    val type: HistoryType,
+    val inputType: AppDestination.HistoryInput.Type,
+    val historyType: HistoryType,
     val id: Long = 0,
     val date: LocalDate = LocalDate.now(),
     val amount: String = "",
@@ -79,7 +81,7 @@ data class HistoryInputUiState(
         return History(
             id = id,
             date = date,
-            type = type,
+            type = historyType,
             amount = amount,
             primaryAccountId = primaryAccountId,
             secondaryAccountId = secondaryAccountId,

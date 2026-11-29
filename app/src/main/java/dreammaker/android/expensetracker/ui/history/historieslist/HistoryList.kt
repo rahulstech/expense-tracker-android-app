@@ -20,12 +20,13 @@ import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -45,7 +46,11 @@ import dreammaker.android.expensetracker.ui.component.Chip
 import dreammaker.android.expensetracker.ui.component.DropdownItem
 import dreammaker.android.expensetracker.ui.component.DropdownSelector
 import dreammaker.android.expensetracker.ui.component.EmptyListComponent
+import dreammaker.android.expensetracker.ui.component.MessageDialog
+import dreammaker.android.expensetracker.ui.component.ProgressDialog
 import dreammaker.android.expensetracker.ui.component.SnackBarCallback
+import dreammaker.android.expensetracker.ui.component.SnackBarVisualsImpl
+import dreammaker.android.expensetracker.ui.component.YesNoDialog
 import dreammaker.android.expensetracker.ui.model.HistoryListItem
 import dreammaker.android.expensetracker.ui.navigation.AppDestination
 import dreammaker.android.expensetracker.ui.navigation.NavigationEvent
@@ -59,6 +64,7 @@ fun HistoryListRoute(
     viewModel: HistoryListViewModel = hiltViewModel()
 ) {
 
+    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val histories = viewModel.histories.collectAsLazyPagingItems()
     val summary by viewModel.summary.collectAsStateWithLifecycle()
@@ -67,7 +73,10 @@ fun HistoryListRoute(
         viewModel.uiEffect.collect { effect ->
             when(effect) {
                 is HistoryListUiEffect.ShowDeleteSuccessful -> {
-
+                    snackBarCallback(
+                        SnackBarVisualsImpl(context.getString(R.string.message_success_history_delete)),
+                        null, null
+                    )
                 }
             }
         }
@@ -140,96 +149,7 @@ private fun HistoryListScreen(
         ) {
             // filter and sorting inputs
             item(key = "filters", contentType = "filters") {
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-
-                    // sort by dropdown
-                    DropdownSelector(
-                        items = SortOrder.entries,
-                        onItemSelected = { onUiEvent(HistoryListUiEvent.SortOrderChange(it)) },
-                        anchor = {
-                            AssistChip(
-                                modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable),
-                                label = {
-                                    Text(
-                                        "Sort",
-                                        style = MaterialTheme.typography.bodyLarge
-                                    )
-                                },
-                                trailingIcon = {
-                                    Icon(
-                                        painterResource(R.drawable.ic_list_sorting),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                },
-                                onClick = {},
-                                shape = MaterialTheme.shapes.extraLarge,
-                                colors = AssistChipDefaults.assistChipColors(
-                                    containerColor = MaterialTheme.colorScheme.surface,
-                                    labelColor = MaterialTheme.colorScheme.onSurface,
-                                    trailingIconContentColor = MaterialTheme.colorScheme.onSurface,
-                                    leadingIconContentColor = MaterialTheme.colorScheme.onSurface,
-                                )
-                            )
-                        },
-                        itemContent = { item ->
-                            DropdownItem(
-                                stringResource(item.label),
-                                uiState.sortBy == item,
-                            )
-                        }
-                    )
-
-                    // date range chooser
-                    AssistChip(
-                        label = {
-                            Text(
-                                uiState.dateChooserResult.getLabel(),
-                                style = MaterialTheme.typography.bodyLarge
-                            )
-                        },
-                        leadingIcon = {
-                            Icon(
-                                Icons.Default.DateRange,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        },
-                        trailingIcon = {
-                            Icon(
-                                Icons.Default.ArrowDropDown,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        },
-                        onClick = {
-                            onUiEvent(HistoryListUiEvent.ShowDateChooser)
-                        },
-                        shape = MaterialTheme.shapes.extraLarge,
-                        colors = AssistChipDefaults.assistChipColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            labelColor = MaterialTheme.colorScheme.onSurface,
-                            trailingIconContentColor = MaterialTheme.colorScheme.onSurface,
-                            leadingIconContentColor = MaterialTheme.colorScheme.onSurface,
-                        )
-                    )
-
-                    // history types
-                    HistoryType.entries.forEach { type ->
-                        type.Chip(
-                            selected = type in uiState.selectedTypes,
-                            onClick = {
-                                onUiEvent(HistoryListUiEvent.ToggleHistoryTypeSelection(type))
-                            },
-                            labelStyle = MaterialTheme.typography.bodyLarge
-                        )
-                    }
-                }
+                HistoryFilterComponent(uiState,onUiEvent)
             }
 
             when {
@@ -256,9 +176,8 @@ private fun HistoryListScreen(
                 else -> {
                     // financial summary
                     item(key = "summary", contentType = "summary") {
-                        FinancialSummary(summary)
+                        FinancialSummaryComponent(uiState.listMode, summary)
                     }
-
 
                     // history items
                     items(
@@ -305,9 +224,6 @@ private fun HistoryListScreen(
                 }
             }
 
-
-
-
             item {
                 when(histories.loadState.append) {
                     is LoadState.Loading -> {
@@ -330,5 +246,155 @@ private fun HistoryListScreen(
                 }
             )
         }
+
+        HistoryDialogComponent(uiState, onUiEvent)
+    }
+}
+
+
+@Composable
+private fun HistoryFilterComponent(
+    uiState: HistoryListUiState,
+    onUiEvent: (HistoryListUiEvent)-> Unit
+) {
+
+    val types = remember(uiState.listMode) {
+        when(uiState.listMode) {
+            AppDestination.HistoryList.Mode.IncomeExpense -> listOf(HistoryType.CREDIT_INCOME, HistoryType.DEBIT_EXPENSE)
+            else -> HistoryType.entries.toList()
+        }
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+
+        // sort by dropdown
+        DropdownSelector(
+            items = SortOrder.entries,
+            onChange = { onUiEvent(HistoryListUiEvent.SortOrderChange(it)) },
+            anchor = { _, onToggle ->
+                AssistChip(
+                    label = {
+                        Text(
+                            stringResource(R.string.label_sort),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    },
+                    trailingIcon = {
+                        Icon(
+                            painterResource(R.drawable.ic_list_sorting),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    },
+                    onClick = onToggle,
+                    shape = MaterialTheme.shapes.extraLarge,
+                    colors = AssistChipDefaults.assistChipColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        labelColor = MaterialTheme.colorScheme.onSurface,
+                        trailingIconContentColor = MaterialTheme.colorScheme.onSurface,
+                        leadingIconContentColor = MaterialTheme.colorScheme.onSurface,
+                    )
+                )
+            },
+            itemContent = { item ->
+                DropdownItem(
+                    stringResource(item.label),
+                    uiState.sortBy == item,
+                )
+            }
+        )
+
+        // date range chooser
+        AssistChip(
+            label = {
+                Text(
+                    uiState.dateChooserResult.getLabel(),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    Icons.Default.DateRange,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+            },
+            trailingIcon = {
+                Icon(
+                    Icons.Default.ArrowDropDown,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+            },
+            onClick = {
+                onUiEvent(HistoryListUiEvent.ShowDateChooser)
+            },
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = AssistChipDefaults.assistChipColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                labelColor = MaterialTheme.colorScheme.onSurface,
+                trailingIconContentColor = MaterialTheme.colorScheme.onSurface,
+                leadingIconContentColor = MaterialTheme.colorScheme.onSurface,
+            )
+        )
+
+        // history types
+        types.forEach { type ->
+            type.Chip(
+                selected = type in uiState.selectedTypes,
+                onClick = {
+                    onUiEvent(HistoryListUiEvent.ToggleHistoryTypeSelection(type))
+                },
+                labelStyle = MaterialTheme.typography.bodyLarge
+            )
+        }
+    }
+}
+
+
+@Composable
+private fun HistoryDialogComponent(
+    uiState: HistoryListUiState,
+    onUiEvent: (HistoryListUiEvent) -> Unit
+) {
+    when(uiState.showDialog) {
+        is HistoryListDialog.ConfirmDelete -> {
+            YesNoDialog(
+                body = stringResource(R.string.message_warning_delete_history),
+                yesText = stringResource(R.string.label_no),
+                noText = stringResource(R.string.label_yes),
+                onNo = {
+                    onUiEvent(HistoryListUiEvent.ConfirmDeleteHistories())
+                },
+                onYes = {
+                    onUiEvent(HistoryListUiEvent.DismissDialog)
+                },
+                onDismissRequest = {
+                    onUiEvent(HistoryListUiEvent.DismissDialog)
+                },
+            )
+        }
+
+        is HistoryListDialog.PendingDelete -> {
+            ProgressDialog(
+                stringResource(R.string.label_delete_progress),
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false
+            )
+        }
+
+        is HistoryListDialog.DeleteError -> {
+            MessageDialog(
+                stringResource(R.string.message_fail_history_delete),
+                onDismiss = { onUiEvent(HistoryListUiEvent.DismissDialog) }
+            )
+        }
+
+        else -> {}
     }
 }

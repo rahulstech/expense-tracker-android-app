@@ -332,7 +332,7 @@ fun ConfirmDeleteDialogComponent(
 @Composable
 fun PendingDeleteDialogComponent() {
     MessageDialog(
-        body = pluralStringResource(R.plurals.message_account_delete_progress, Int.MAX_VALUE),
+        body = stringResource(R.string.label_delete_progress),
         onDismiss = {},
         dismissOnBackPressed = false,
         dismissOnClickOutside = false,

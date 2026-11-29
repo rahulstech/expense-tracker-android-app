@@ -347,7 +347,7 @@ private fun ConfirmDeleteDialogComponent(
 @Composable
 private fun PendingDeleteDialogComponent() {
     ProgressDialog(
-        body = pluralStringResource(R.plurals.message_group_delete_progress, Int.MAX_VALUE),
+        body = stringResource(R.string.label_delete_progress),
         dismissOnBackPress = false,
         dismissOnClickOutside = false
     )

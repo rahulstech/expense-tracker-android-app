@@ -225,7 +225,7 @@ fun AccountInputFormComponent(
 
 @Composable
 fun PendingSaveDialogComponent() {
-    ProgressDialog(body = stringResource(R.string.message_saving_progress))
+    ProgressDialog(body = stringResource(R.string.message_save_progress))
 }
 
 @Composable

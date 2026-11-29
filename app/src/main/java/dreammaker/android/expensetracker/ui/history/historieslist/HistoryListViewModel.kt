@@ -31,15 +31,18 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import rahulstech.android.expensetracker.domain.HistoryFilterParameters
 import rahulstech.android.expensetracker.domain.HistoryRepository
+import rahulstech.android.expensetracker.domain.model.HistoryType
 import rahulstech.android.expensetracker.domain.model.HistoryTypeTotal
 import java.time.LocalDate
+import java.time.Year
+import java.time.YearMonth
 import javax.inject.Inject
 import kotlin.reflect.typeOf
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class HistoryListViewModel @Inject constructor(
-    private val savedState: SavedStateHandle,
+    savedState: SavedStateHandle,
     private val historyRepo: HistoryRepository
 ): ViewModel() {
 
@@ -51,7 +54,19 @@ class HistoryListViewModel @Inject constructor(
         typeMap = mapOf(typeOf<AppDestination.HistoryList.Mode>() to HistoryListViewModeNavType)
     )
 
-    private val _uiState = MutableStateFlow(HistoryListUiState(route.mode))
+    private val _uiState = MutableStateFlow(
+        HistoryListUiState(
+            listMode = route.mode,
+            dateChooserResult = when(route.mode) {
+                is AppDestination.HistoryList.Mode.IncomeExpense -> DateChooserResult.Year(Year.now().value, false)
+                else -> DateChooserResult.Month(YearMonth.now())
+            },
+            selectedTypes = when(route.mode) {
+                is AppDestination.HistoryList.Mode.IncomeExpense -> setOf(HistoryType.CREDIT_INCOME, HistoryType.DEBIT_EXPENSE)
+                else -> HistoryType.entries.toSet()
+            }
+        )
+    )
 
     val uiState: StateFlow<HistoryListUiState> = _uiState.asStateFlow()
 

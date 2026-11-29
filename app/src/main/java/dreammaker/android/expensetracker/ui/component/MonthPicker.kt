@@ -76,14 +76,15 @@ fun MonthPicker(
 
             DropdownSelector(
                 items = (minMonth.year..maxMonth.year).toList(),
-                onItemSelected = { year ->
+                onChange = { year ->
                     val newMonth = selectedMonth.withYear(year)
                     onMonthSelected(clampMonth(newMonth, minMonth, maxMonth))
                 },
-                anchor = { expanded ->
+                anchor = { expanded, onToggle ->
                     DropdownAnchor(
                         selectedMonth.year.toString(),
-                        expanded
+                        expanded = expanded,
+                        onClick = onToggle
                     )
                 },
                 itemContent = { year ->

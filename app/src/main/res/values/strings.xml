@@ -38,7 +38,7 @@
     <string name="menu_title_view_history_daily">Daily</string>
     <string name="menu_title_view_history_monthly">Monthly</string>
     <string name="menu_title_app_data">App Data</string>
-    <string name="menu_title_sort_history">Sort</string>
+    <string name="label_sort">Sort</string>
     <string name="label_sort_old_first">Old First</string>
     <string name="label_sort_new_first">New First</string>
     <string name="menu_title_set_default">Set Default</string>
@@ -66,7 +66,7 @@
     <string name="label_yes">Yes</string>
     <string name="label_no">No</string>
     <string name="label_send_money">Send Money</string>
-    <string name="label_this_month">This Month</string>
+
     <string name="label_january">Jan</string>
     <string name="label_february">Feb</string>
     <string name="label_march">Mar</string>
@@ -149,7 +149,6 @@
     <string name="message_success_delete_history">History deleted</string>
     <string name="message_fail_delete_history">History not deleted</string>
     <string name="message_warning_delete">Do you want to delete %1$s permanently?</string>
-    <string name="message_warning_delete_history">Delete history permanently?</string>
     <string name="message_warning_delete_multiple">Do you want to delete %1$d items permanently?</string>
 	<string name="error_no_selection">nothing selected</string>
 
@@ -164,17 +163,9 @@
         <item quantity="many">groups deleted</item>
     </plurals>
     <string name="message_load_error">error in loading</string>
-    <string name="message_saving_progress">Saving...</string>
+    <string name="message_save_progress">Saving...</string>
     <string name="message_add_more_group">Want to add more group?</string>
     <string name="message_add_more_account">Want to add more account?</string>
-    <plurals name="message_account_delete_progress">
-        <item quantity="one">Deleting account</item>
-        <item quantity="many">Deleting accounts</item>
-    </plurals>
-    <plurals name="message_group_delete_progress">
-        <item quantity="one">Deleting group</item>
-        <item quantity="many">Deleting groups</item>
-    </plurals>
     <plurals name="message_account_delete_unsuccessful">
         <item quantity="one">account not deleted</item>
         <item quantity="many">accounts not deleted</item>
@@ -193,7 +184,7 @@
         </item>
         <item quantity="many">
             %1$d account(s) will be deleted permanently. You can never restore any of these account or its histories.
-            Do you still want to proceed?
+            Do you want to proceed?
         </item>
     </plurals>
 
@@ -205,10 +196,14 @@
         </item>
         <item quantity="many">
             %1$d group(s) will be deleted permanently. You can never restore any of these group or its histories.
-            Do you still want to proceed?
+            Do you want to proceed?
         </item>
     </plurals>
 
+    <string name="message_warning_delete_history">Want to delete history permanently?</string>
+    <string name="label_delete_progress">Deleting...</string>
+    <string name="message_fail_history_delete">something error occurred history not deleted</string>
+    <string name="message_success_history_delete">history deleted</string>
 
     <string name="error_empty_input">value is required</string>
     <string name="error_non_numeric_input">value must be a number</string>
@@ -235,4 +230,14 @@
     <string name="label_total_expense">Total Expense</string>
     <string name="label_total_transaction">Total Transaction</string>
     <string name="label_financial_summary">Financial Summary</string>
+
+    <string name="label_this_month">This Month</string>
+    <string name="label_last_month">Last Month</string>
+    <string name="label_this_quarter">This Quarter</string>
+    <string name="label_this_year">This Year</string>
+    <string name="label_this_financial_year">This FY</string>
+    <string name="label_income_and_expense">Income &amp; Expense</string>
+    <string name="label_add_entry">Add Entry</string>
+    <string name="label_expense_ratio">Expense Ration</string>
+    <string name="label_percentage_of_income">%1$d%% of income</string>
 </resources>

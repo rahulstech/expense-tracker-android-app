@@ -19,7 +19,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dreammaker.android.expensetracker.R
-import dreammaker.android.expensetracker.core.ui.LocalAppColor
+import dreammaker.android.expensetracker.core.ui.ExpenseTrackerTheme
 import rahulstech.android.expensetracker.domain.model.HistoryType
 
 
@@ -38,40 +38,40 @@ fun HistoryType.toVisual(): HistoryTypeVisual {
             HistoryTypeVisual(
                 icon = painterResource(R.drawable.round_south_west),
                 label = stringResource(R.string.credit),
-                color = LocalAppColor.current.credit,
-                onColor = LocalAppColor.current.onCredit
+                color = ExpenseTrackerTheme.appColor.credit,
+                onColor = ExpenseTrackerTheme.appColor.onCredit
             )
         }
         HistoryType.DEBIT -> {
             HistoryTypeVisual(
                 icon = painterResource(R.drawable.round_north_east),
                 label = stringResource(R.string.debit),
-                color = LocalAppColor.current.debit,
-                onColor = LocalAppColor.current.onDebit
+                color = ExpenseTrackerTheme.appColor.debit,
+                onColor = ExpenseTrackerTheme.appColor.onDebit
             )
         }
         HistoryType.TRANSFER -> {
             HistoryTypeVisual(
                 icon = painterResource(R.drawable.round_swap_horiz),
                 label = stringResource(R.string.transfer),
-                color = LocalAppColor.current.transfer,
-                onColor = LocalAppColor.current.onTransfer
+                color = ExpenseTrackerTheme.appColor.transfer,
+                onColor = ExpenseTrackerTheme.appColor.onTransfer
             )
         }
         HistoryType.CREDIT_INCOME -> {
             HistoryTypeVisual(
                 icon = painterResource(R.drawable.outline_trending_up),
                 label = stringResource(R.string.label_income),
-                color = LocalAppColor.current.credit,
-                onColor = LocalAppColor.current.onCredit
+                color = ExpenseTrackerTheme.appColor.credit,
+                onColor = ExpenseTrackerTheme.appColor.onCredit
             )
         }
         HistoryType.DEBIT_EXPENSE -> {
             HistoryTypeVisual(
                 icon = painterResource(R.drawable.round_shopping_bag),
                 label = stringResource(R.string.label_expense),
-                color = LocalAppColor.current.debit,
-                onColor = LocalAppColor.current.onDebit
+                color = ExpenseTrackerTheme.appColor.debit,
+                onColor = ExpenseTrackerTheme.appColor.onDebit
             )
         }
     }

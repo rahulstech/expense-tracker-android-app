@@ -234,7 +234,7 @@ fun GroupInputFormComponent(
 
 @Composable
 fun GroupSavingProgressDialogComponent() {
-    ProgressDialog(body = stringResource(R.string.message_saving_progress))
+    ProgressDialog(body = stringResource(R.string.message_save_progress))
 }
 
 @Composable

@@ -4,43 +4,50 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 
-// Day Colors
+// ==========================================
 // Day App Colors (Light Theme)
+// ==========================================
 
-// Credit (Green)
+// Credit (Green - Hue ~98°)
 val DayColorCredit: Color = Color(0xFF4B7831)
 val DayColorOnCredit: Color = Color(0xFFFFFFFF)
-val DayColorCreditContainer: Color = Color(0xFFD4F3C8)
-val DayColorOnCreditContainer: Color = Color(0xFF0E2C04)
+val DayColorCreditContainer: Color = Color(0xFFC7EFA9)
+val DayColorOnCreditContainer: Color = Color(0xFF122706)
 
-// Debit (Burnt Orange)
-val DayColorDebit: Color = Color(0xFFC05621)
+// Debit (Amber - Hue ~30°)
+val DayColorDebit: Color = Color(0xFFB86400)
 val DayColorOnDebit: Color = Color(0xFFFFFFFF)
-val DayColorDebitContainer: Color = Color(0xFFFFDCC7)
-val DayColorOnDebitContainer: Color = Color(0xFF3A1400)
+val DayColorDebitContainer: Color = Color(0xFFFFDCBE)
+val DayColorOnDebitContainer: Color = Color(0xFF381B00)
 
-// Transfer (Violet)
+// Transfer (Violet - Hue ~265°)
 val DayColorTransfer: Color = Color(0xFF7842C6)
 val DayColorOnTransfer: Color = Color(0xFFFFFFFF)
-val DayColorTransferContainer: Color = Color(0xFFEADDFF)
-val DayColorOnTransferContainer: Color = Color(0xFF280B54)
+val DayColorTransferContainer: Color = Color(0xFFECDDFE)
+val DayColorOnTransferContainer: Color = Color(0xFF2A0B57)
 
-// Night Colors
 
-val NightColorCredit: Color = Color(0xFF86D97B)
-val NightColorOnCredit: Color = Color(0xFF0B3908)
-val NightColorCreditContainer: Color = Color(0xFF1B5218)
-val NightColorOnCreditContainer: Color = Color(0xFFC6F6BE)
+// ==========================================
+// Night App Colors (Dark Theme - on #101419)
+// ==========================================
 
-val NightColorDebit: Color = Color(0xFFFFB77C)
-val NightColorOnDebit: Color = Color(0xFF4D2600)
-val NightColorDebitContainer: Color = Color(0xFF6E3900)
+// Credit (Green - Hue ~98°)
+val NightColorCredit: Color = Color(0xFFA8D58E)
+val NightColorOnCredit: Color = Color(0xFF1D370D)
+val NightColorCreditContainer: Color = Color(0xFF31511D)
+val NightColorOnCreditContainer: Color = Color(0xFFC7EFA9)
+
+// Debit (Amber - Hue ~30°)
+val NightColorDebit: Color = Color(0xFFFFB86C)
+val NightColorOnDebit: Color = Color(0xFF472400)
+val NightColorDebitContainer: Color = Color(0xFF673700)
 val NightColorOnDebitContainer: Color = Color(0xFFFFDCBE)
 
-val NightColorTransfer: Color = Color(0xFFD0BCFF)
-val NightColorOnTransfer: Color = Color(0xFF381E72)
-val NightColorTransferContainer: Color = Color(0xFF4F378B)
-val NightColorOnTransferContainer: Color = Color(0xFFEADDFF)
+// Transfer (Violet - Hue ~265°)
+val NightColorTransfer: Color = Color(0xFFD8B9FF)
+val NightColorOnTransfer: Color = Color(0xFF42177E)
+val NightColorTransferContainer: Color = Color(0xFF5B2E9B)
+val NightColorOnTransferContainer: Color = Color(0xFFECDDFE)
 
 data class AppColor(
     val credit: Color = Color.Unspecified,

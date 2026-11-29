@@ -2,6 +2,7 @@ package dreammaker.android.expensetracker.ui.history.historyinput
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -175,7 +176,7 @@ fun HistoryInputDialogComponent(
 
         is HistoryInputDialog.PendingSave -> {
             ProgressDialog(
-                stringResource(R.string.message_saving_progress),
+                stringResource(R.string.message_save_progress),
                 dismissOnBackPress = false,
                 dismissOnClickOutside = false
             )
@@ -186,6 +187,7 @@ fun HistoryInputDialogComponent(
 }
 
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HistoryTypeChooser(
     types: List<HistoryType>,
@@ -195,7 +197,7 @@ fun HistoryTypeChooser(
 ) {
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp, alignment = Alignment.CenterHorizontally)
     ) {
         types.forEach { type ->
             val visual = type.toVisual()

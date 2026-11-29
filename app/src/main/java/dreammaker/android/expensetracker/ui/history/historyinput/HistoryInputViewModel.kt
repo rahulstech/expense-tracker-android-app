@@ -48,7 +48,10 @@ class HistoryInputViewModel @Inject constructor(
     )
 
     private val _uiState = MutableStateFlow(
-        HistoryInputUiState(getInitialHistoryTypeForHistoryInputType(route.type))
+        HistoryInputUiState(
+            inputType = route.type,
+            historyType = getInitialHistoryTypeForHistoryInputType(route.type)
+        )
     )
 
     val uiState: StateFlow<HistoryInputUiState> = _uiState.asStateFlow()
@@ -92,7 +95,7 @@ class HistoryInputViewModel @Inject constructor(
 
             is HistoryInputUiEvent.HistoryTypeChange -> {
                 _uiState.update {
-                    it.copy(type = event.type)
+                    it.copy(historyType = event.type)
                 }
             }
 
@@ -278,7 +281,7 @@ class HistoryInputViewModel @Inject constructor(
             else -> null
         }
         val sourceAccountError = if (state.sourceAccount == null) R.string.error_empty_input else null
-        val destinationAccountError = if (state.type == HistoryType.TRANSFER) {
+        val destinationAccountError = if (state.historyType == HistoryType.TRANSFER) {
             when {
                 destAccount == null -> R.string.error_empty_input
                 state.sourceAccount?.id == destAccount.id ->  R.string.error_same_account_money_transfer
