@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.Flow
 import rahulstech.android.expensetracker.domain.model.History
 import rahulstech.android.expensetracker.domain.model.HistoryTotalIncomeTotalExpense
 import rahulstech.android.expensetracker.domain.model.HistoryTypeTotal
-import java.time.YearMonth
+import java.time.LocalDate
 
 interface HistoryRepository {
 
@@ -17,7 +17,7 @@ interface HistoryRepository {
 
     fun getHistoryTypeTotals(params: HistoryFilterParameters): Flow<List<HistoryTypeTotal>>
 
-    fun getTotalIncomeExpense(start: YearMonth, end: YearMonth): Flow<HistoryTotalIncomeTotalExpense>
+    fun getTotalIncomeExpense(start: LocalDate, end: LocalDate): Flow<HistoryTotalIncomeTotalExpense>
 
     suspend fun editHistory(history: History): Boolean
 

@@ -23,7 +23,7 @@ import rahulstech.android.expensetracker.domain.model.HistoryType
 import rahulstech.android.expensetracker.domain.model.HistoryTypeTotal
 import rahulstech.android.expensetracker.domain.model.toHistory
 import java.math.BigDecimal
-import java.time.YearMonth
+import java.time.LocalDate
 import javax.inject.Inject
 
 class HistoryRepositoryImpl @Inject constructor(
@@ -67,12 +67,12 @@ class HistoryRepositoryImpl @Inject constructor(
     }
 
     override fun getTotalIncomeExpense(
-        start: YearMonth,
-        end: YearMonth
+        start: LocalDate,
+        end: LocalDate
     ): Flow<HistoryTotalIncomeTotalExpense> {
         val builder = HistoryQueryBuilder().apply {
             historyTypes = listOf(HistoryType.CREDIT_INCOME.name, HistoryType.DEBIT_EXPENSE.name)
-            dateRange = start.atDay(1) to end.atEndOfMonth()
+            dateRange = start to end
         }
         return historyDao.getHistoryTypeTotals(builder.buildTypeTotals())
             .map { typeTotals ->
