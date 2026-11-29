@@ -21,7 +21,7 @@ class HistoryQueryBuilder {
         val table = "`histories` LEFT JOIN `accounts` ON `histories`.`id` = `accounts`.`id` " +
                 "LEFT JOIN `groups` ON `histories`.`id` = `groups`.`id`"
 
-        val queryBuilder = SupportSQLiteQueryBuilder.Companion.builder(table)
+        val queryBuilder = SupportSQLiteQueryBuilder.builder(table)
 
         val columns = arrayOf(
             "`histories`.*",
@@ -54,14 +54,13 @@ class HistoryQueryBuilder {
     }
 
     private fun where(builder: SupportSQLiteQueryBuilder) {
-        val selection = StringBuilder("1 = 1")
+        val selection = StringBuilder()
         val selectionArgs = mutableListOf<Any?>()
 
-        if (historyTypes.isNotEmpty()) {
-            val sqlArgs = IN("type",historyTypes)
-            selection.append(" AND ").append(sqlArgs.first)
-            selectionArgs.addAll(sqlArgs.second)
-        }
+        val sqlArgs = IN("type",historyTypes)
+        selection.append(sqlArgs.first)
+        selectionArgs.addAll(sqlArgs.second)
+
         if (accounts.isNotEmpty()) {
             val first = IN("primaryAccountId",accounts)
             val second = IN("secondaryAccountId", accounts)
