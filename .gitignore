@@ -13,7 +13,7 @@
 .externalNativeBuild
 .cxx
 app-signing/
-app/dev/
-app/prod
 .artifacts
 *.log
+apk/
+!*.apk

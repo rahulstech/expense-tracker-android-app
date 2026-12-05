@@ -152,7 +152,7 @@ fun AccountListScreen(
                 Text(text = uiState.accountSelectionCount.toString())
             }
             else {
-                Text(text = stringResource(R.string.title_account_list))
+                Text(text = stringResource(R.string.label_accounts))
             }
         },
         actions = {
@@ -343,9 +343,9 @@ private fun AccountListDialogComponent(
         is UiDialog.ConfirmDelete -> {
             showDialog.Dialog(
                 body = pluralStringResource(R.plurals.message_warning_delete_account, Int.MAX_VALUE, showDialog.data as Int),
-                onConfirm = { onUiEvent(AccountListUiEvent.DeleteSelectedAccounts) },
+                onConfirm = { onUiEvent(AccountListUiEvent.ConfirmDeleteSelectedAccount) },
                 onDismiss = { onUiEvent(AccountListUiEvent.ExitAccountsSelection) }
-                )
+            )
         }
 
         is UiDialog.PendingDelete -> {

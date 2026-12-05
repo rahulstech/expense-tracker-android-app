@@ -157,7 +157,7 @@ fun GroupListScreen(
                 Text(text = uiState.groupSelectionCount.toString())
             }
             else {
-                Text(text = stringResource(R.string.title_groups_list))
+                Text(text = stringResource(R.string.label_groups))
             }
         },
         actions = {

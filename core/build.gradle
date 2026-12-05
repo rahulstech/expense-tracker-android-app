@@ -8,13 +8,10 @@ android {
     namespace 'dreammaker.android.expensetracker.core'
 
     //noinspection GradleDependency
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         minSdk 26
-        versionCode 1
-        versionName "1.0.0"
-
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles "consumer-rules.pro"
     }
@@ -31,12 +28,13 @@ android {
     }
     kotlinOptions {
         jvmTarget = '17'
+        languageVersion = '2.0'
     }
     buildFeatures {
         compose true
     }
     lint {
-        disable "NullSafeMutableLiveData"
+        disable "NullSafeMutableLiveData" // IMPORTANT: keep this
     }
 }
 

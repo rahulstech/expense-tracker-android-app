@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,7 +62,7 @@ import java.math.RoundingMode
 import kotlin.math.roundToInt
 
 private val RecentCardWidth = 96.dp
-private val RecentCardHeight = 128.dp
+private val RecentCardHeight = 132.dp
 
 @Composable
 fun DrawerHeader(appVersionName: String) {
@@ -298,8 +299,7 @@ fun SectionIncomeExpense(
                 } else {
                     LinearProgressIndicator(
                         progress = { spendRatio },
-                        modifier = Modifier
-                            .fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth()
                             .height(6.dp)
                             .clip(CircleShape),
                         color = if (isHighSpend) ExpenseTrackerTheme.appColor.debit
@@ -319,7 +319,7 @@ fun SectionIncomeExpense(
                     onClick = onAddIncomeExpenseClick,
                     modifier = Modifier.weight(1f),
                     shape = MaterialTheme.shapes.medium,
-                    contentPadding = PaddingValues(vertical = 10.dp),
+                    contentPadding = PaddingValues(vertical = 8.dp, horizontal = 6.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -334,7 +334,7 @@ fun SectionIncomeExpense(
                     Text(
                         text = stringResource(R.string.label_add_income_expense),
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        modifier = Modifier.basicMarquee()
                     )
                 }
 
@@ -342,11 +342,12 @@ fun SectionIncomeExpense(
                     onClick = onViewIncomeExpenseClick,
                     modifier = Modifier.weight(1f),
                     shape = MaterialTheme.shapes.medium,
-                    contentPadding = PaddingValues(vertical = 10.dp)
+                    contentPadding = PaddingValues(vertical = 8.dp, horizontal = 6.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.label_view_all),
-                        maxLines = 1
+                        maxLines = 1,
+                        modifier = Modifier.basicMarquee()
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Icon(

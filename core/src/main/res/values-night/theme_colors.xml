@@ -1,16 +1,16 @@
 <resources>
     <color name="md_theme_primary">#A2C9FF</color>
     <color name="md_theme_onPrimary">#00315B</color>
-    <color name="md_theme_primaryContainer">#1B79CC</color>
-    <color name="md_theme_onPrimaryContainer">#FFFFFF</color>
+    <color name="md_theme_primaryContainer">#004880</color>
+    <color name="md_theme_onPrimaryContainer">#D2E4FF</color>
     <color name="md_theme_secondary">#E7DF3D</color>
     <color name="md_theme_onSecondary">#343200</color>
-    <color name="md_theme_secondaryContainer">#CAC31D</color>
-    <color name="md_theme_onSecondaryContainer">#524F00</color>
+    <color name="md_theme_secondaryContainer">#4C4900</color>
+    <color name="md_theme_onSecondaryContainer">#EFE77A</color>
     <color name="md_theme_tertiary">#EEB1FF</color>
     <color name="md_theme_onTertiary">#510B69</color>
-    <color name="md_theme_tertiaryContainer">#9F5BB6</color>
-    <color name="md_theme_onTertiaryContainer">#FFFFFF</color>
+    <color name="md_theme_tertiaryContainer">#692A80</color>
+    <color name="md_theme_onTertiaryContainer">#F9D8FF</color>
     <color name="md_theme_error">#FFB4AB</color>
     <color name="md_theme_onError">#690005</color>
     <color name="md_theme_errorContainer">#93000A</color>
@@ -23,6 +23,7 @@
     <color name="md_theme_onSurfaceVariant">#C0C7D3</color>
     <color name="md_theme_outline">#8B919D</color>
     <color name="md_theme_outlineVariant">#414751</color>
+    <color name="md_theme_scrim">#000000</color>
     <color name="md_theme_inverseSurface">#E0E2EA</color>
     <color name="md_theme_inverseOnSurface">#2D3136</color>
     <color name="md_theme_inversePrimary">#0060A8</color>

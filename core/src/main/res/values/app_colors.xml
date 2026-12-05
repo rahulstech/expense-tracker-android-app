@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Credit (Green) -->
+    <color name="colorCredit">#4B7831</color>
+    <color name="colorOnCredit">#FFFFFF</color>
+    <color name="colorCreditContainer">#C7EFA9</color>
+    <color name="colorOnCreditContainer">#122706</color>
+
+    <!-- Debit (Amber) -->
+    <color name="colorDebit">#B86400</color>
+    <color name="colorOnDebit">#FFFFFF</color>
+    <color name="colorDebitContainer">#FFDCBE</color>
+    <color name="colorOnDebitContainer">#381B00</color>
+
+    <!-- Transfer (Violet) -->
+    <color name="colorTransfer">#7842C6</color>
+    <color name="colorOnTransfer">#FFFFFF</color>
+    <color name="colorTransferContainer">#ECDDFE</color>
+    <color name="colorOnTransferContainer">#2A0B57</color>
+</resources>

@@ -139,7 +139,7 @@ fun AccountInputScreen(
     ) {
         if (uiState.isLoading) {
             FullScreenLoading(
-                stringResource(R.string.loading_account)
+                stringResource(R.string.message_loading)
             )
         }
         else {

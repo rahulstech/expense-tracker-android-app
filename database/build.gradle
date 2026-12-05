@@ -9,12 +9,10 @@ plugins {
 android {
     namespace 'dreammaker.android.expensetracker.database'
     //noinspection GradleDependency
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         minSdk 26
-        versionCode 9
-        versionName "8.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles "consumer-rules.pro"
         javaCompileOptions {
@@ -54,6 +52,10 @@ android {
         arg("room.incremental", "false")
         arg("room.expandProjection", "true")
         arg("args.generateKotlin", "true")
+    }
+
+    lint {
+        disable "NullSafeMutableLiveData" // IMPORTANT: keep this
     }
 }
 

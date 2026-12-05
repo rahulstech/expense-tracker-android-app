@@ -138,7 +138,7 @@ fun GroupInputScreen(
     ) {
         if (uiState.isLoading) {
             FullScreenLoading(
-                stringResource(R.string.loading_group),
+                stringResource(R.string.message_loading),
                 modifier = Modifier.fillMaxSize().padding(24.dp)
             )
         }

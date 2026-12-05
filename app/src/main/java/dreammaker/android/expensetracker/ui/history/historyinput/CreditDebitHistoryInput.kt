@@ -68,7 +68,7 @@ fun CreditDebitInputScreen(
     ) {
         if (uiState.isLoading) {
             FullScreenLoading(
-                stringResource(R.string.loading_history),
+                stringResource(R.string.message_loading),
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(24.dp)

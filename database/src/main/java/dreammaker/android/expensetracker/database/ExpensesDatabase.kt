@@ -94,9 +94,12 @@ abstract class ExpensesDatabase : RoomDatabase(), IExpenseDatabase {
                     ExpensesDatabase::class.java,
                     DB_NAME
                 ).addCallback(object : Callback() {
-                    override fun onOpen(db: SupportSQLiteDatabase) {
+                    override fun onCreate(db: SupportSQLiteDatabase) {
                         addDefaultAccounts(db)
                         addDefaultGroups(db)
+                    }
+
+                    override fun onOpen(db: SupportSQLiteDatabase) {
                         db.setForeignKeyConstraintsEnabled(true)
                     }
                 }).addMigrations(

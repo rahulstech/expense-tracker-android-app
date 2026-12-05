@@ -61,6 +61,7 @@
     <string name="label_send_money">Send Money</string>
     <string name="label_add_income_expense">Income/Expense</string>
     <string name="label_add_credit_debit">Credit/Debit</string>
+    <string name="label_history_details">History Details</string>
 
     <!-- Date & Time Filters -->
     <string name="label_date">Date</string>

@@ -24,13 +24,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dreammaker.android.expensetracker.R
 import dreammaker.android.expensetracker.core.ui.ExpenseTrackerTheme
+import dreammaker.android.expensetracker.core.ui.component.Dropdown
+import dreammaker.android.expensetracker.core.ui.component.DropdownItem
 import dreammaker.android.expensetracker.core.ui.component.NavigationUpIcon
 import dreammaker.android.expensetracker.core.ui.component.ScreenScaffold
 import dreammaker.android.expensetracker.core.ui.component.TopBarIconAction
 import dreammaker.android.expensetracker.core.ui.component.TopBarTitle
 import dreammaker.android.expensetracker.core.ui.helper.PreviewScreen
-import dreammaker.android.expensetracker.core.ui.component.Dropdown
-import dreammaker.android.expensetracker.core.ui.component.DropdownItem
 import dreammaker.android.expensetracker.ui.component.SnackBarCallback
 import dreammaker.android.expensetracker.ui.component.SnackBarVisualsImpl
 import dreammaker.android.expensetracker.ui.navigation.AppDestination
@@ -109,7 +109,7 @@ private fun ViewHistoryScreen(
             NavigationUpIcon(onClick = onNavUp)
         },
         title = {
-            TopBarTitle(stringResource(R.string.title_view_history))
+            TopBarTitle(stringResource(R.string.label_history_details))
         },
         actions = {
             uiState.history?.let { history ->

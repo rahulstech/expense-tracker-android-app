@@ -10,12 +10,12 @@ plugins {
 android {
     namespace "dreammaker.android.expensetracker"
     //noinspection GradleDependency
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId "dreammaker.android.expensetracker"
         minSdk 26
         //noinspection OldTargetApi
-        targetSdk 35
+        targetSdk 36
         versionCode 11
         versionName "7.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -52,9 +52,7 @@ android {
     }
 
     buildFeatures {
-        viewBinding true
         compose true
-        buildConfig true
     }
 
     compileOptions {
@@ -68,7 +66,9 @@ android {
     kapt {
         correctErrorTypes true
     }
-
+    lint {
+        disable "NullSafeMutableLiveData" // IMPORTANT: keep this
+    }
     packaging {
         resources {
             excludes += "/META-INF/{LICENSE.md,LICENSE.txt,NOTICE.txt,LICENSE-notice.md}"
