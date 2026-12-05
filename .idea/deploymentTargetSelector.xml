@@ -4,6 +4,57 @@
     <selectionStates>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
+<<<<<<< HEAD
+        <DropdownSelection timestamp="2026-05-05T19:14:02.599472123Z">
+          <Target type="DEFAULT_BOOT">
+            <handle>
+              <DeviceId pluginId="PhysicalDevice" identifier="serial=52002517febdc441" />
+            </handle>
+          </Target>
+        </DropdownSelection>
+        <DialogSelection />
+      </SelectionState>
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 05b1aac (others apr28)
+=======
+>>>>>>> b572279 (others may5)
+=======
+      <SelectionState runConfigName="HomeScreenTest">
+=======
+      <SelectionState runConfigName="GroupDaoTest">
+>>>>>>> 27eecef (migrated from livedata to kotlin coroutine and flow)
+        <option name="selectionMode" value="DROPDOWN" />
+<<<<<<< HEAD
+      </SelectionState>
+      <SelectionState runConfigName="totalBalance()">
+        <option name="selectionMode" value="DROPDOWN" />
+      </SelectionState>
+      <SelectionState runConfigName="nonEmptyAccounts()">
+        <option name="selectionMode" value="DROPDOWN" />
+<<<<<<< HEAD
+=======
+        <DropdownSelection timestamp="2026-04-26T17:35:07.361877683Z">
+=======
+        <DropdownSelection timestamp="2025-05-24T18:47:18.516993253Z">
+>>>>>>> b572279 (others may5)
+          <Target type="DEFAULT_BOOT">
+            <handle>
+              <DeviceId pluginId="LocalEmulator" identifier="path=/home/acer/.android/avd/Pixel_Tablet_API_26.avd" />
+            </handle>
+          </Target>
+        </DropdownSelection>
+        <DialogSelection />
+>>>>>>> 05b1aac (others apr28)
+      </SelectionState>
+<<<<<<< HEAD
+=======
+>>>>>>> 9123a78 (added HistoryFilterScreen and MonthPicker)
+      <SelectionState runConfigName="HistoryDaoTest">
+        <option name="selectionMode" value="DROPDOWN" />
         <DropdownSelection timestamp="2025-05-24T18:47:18.516993253Z">
           <Target type="DEFAULT_BOOT">
             <handle>
@@ -13,6 +64,99 @@
         </DropdownSelection>
         <DialogSelection />
       </SelectionState>
+      <SelectionState runConfigName="findHistoryByIdFlow()">
+        <option name="selectionMode" value="DROPDOWN" />
+        <DropdownSelection timestamp="2025-05-24T18:47:18.516993253Z">
+          <Target type="DEFAULT_BOOT">
+            <handle>
+              <DeviceId pluginId="LocalEmulator" identifier="path=/home/acer/.android/avd/Pixel_Tablet_API_26.avd" />
+            </handle>
+          </Target>
+        </DropdownSelection>
+        <DialogSelection />
+      </SelectionState>
+      <SelectionState runConfigName="deleteMultiple()">
+        <option name="selectionMode" value="DROPDOWN" />
+        <DropdownSelection timestamp="2025-05-24T18:47:18.516993253Z">
+          <Target type="DEFAULT_BOOT">
+            <handle>
+              <DeviceId pluginId="LocalEmulator" identifier="path=/home/acer/.android/avd/Pixel_Tablet_API_26.avd" />
+            </handle>
+          </Target>
+        </DropdownSelection>
+        <DialogSelection />
+      </SelectionState>
+      <SelectionState runConfigName="insertMultiple()">
+        <option name="selectionMode" value="DROPDOWN" />
+        <DropdownSelection timestamp="2025-05-24T18:47:18.516993253Z">
+=======
+        <DropdownSelection timestamp="2026-05-06T13:39:03.307711566Z">
+>>>>>>> 0febc47 (refactored UI and database to use kotlin coroutine)
+=======
+<<<<<<< HEAD
+<<<<<<< HEAD
+=======
+      <SelectionState runConfigName="HistoryDaoTest">
+        <option name="selectionMode" value="DROPDOWN" />
+        <DropdownSelection timestamp="2026-05-06T13:39:03.307711566Z">
+>>>>>>> f1ecb84 (others dec5)
+          <Target type="DEFAULT_BOOT">
+            <handle>
+              <DeviceId pluginId="LocalEmulator" identifier="path=/home/acer/.android/avd/Pixel_Tablet_API_26.avd" />
+            </handle>
+          </Target>
+        </DropdownSelection>
+        <DialogSelection />
+      </SelectionState>
+<<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> e573994 (others apr18)
+=======
+>>>>>>> 2d943b1 (others apr18)
+=======
+>>>>>>> f57ab4e (code improvement for account input)
+>>>>>>> 05b1aac (others apr28)
+=======
+>>>>>>> f57ab4e (code improvement for account input)
+=======
+      <SelectionState runConfigName="getTypeTotals()">
+        <option name="selectionMode" value="DROPDOWN" />
+        <DropdownSelection timestamp="2026-05-06T13:39:03.307711566Z">
+          <Target type="DEFAULT_BOOT">
+            <handle>
+              <DeviceId pluginId="LocalEmulator" identifier="path=/home/acer/.android/avd/Pixel_Tablet_API_26.avd" />
+            </handle>
+          </Target>
+        </DropdownSelection>
+        <DialogSelection />
+      </SelectionState>
+      <SelectionState runConfigName="getPagedHistories_returnsCorrectData()">
+        <option name="selectionMode" value="DROPDOWN" />
+        <DropdownSelection timestamp="2026-05-06T13:39:03.307711566Z">
+          <Target type="DEFAULT_BOOT">
+            <handle>
+              <DeviceId pluginId="LocalEmulator" identifier="path=/home/acer/.android/avd/Pixel_Tablet_API_26.avd" />
+            </handle>
+          </Target>
+        </DropdownSelection>
+        <DialogSelection />
+      </SelectionState>
+      <SelectionState runConfigName="getTotalBalanceOfAllAccount()">
+        <option name="selectionMode" value="DROPDOWN" />
+        <DropdownSelection timestamp="2026-05-06T13:39:03.307711566Z">
+          <Target type="DEFAULT_BOOT">
+            <handle>
+              <DeviceId pluginId="LocalEmulator" identifier="path=/home/acer/.android/avd/Pixel_Tablet_API_26.avd" />
+            </handle>
+          </Target>
+        </DropdownSelection>
+        <DialogSelection />
+      </SelectionState>
+>>>>>>> 20e77c3 (other changes on nov 29)
+=======
+>>>>>>> 24f97ed (app core merged nov29 - dec5)
+>>>>>>> f1ecb84 (others dec5)
+>>>>>>> 3dbbd58 (others dec5)
     </selectionStates>
   </component>
 </project>

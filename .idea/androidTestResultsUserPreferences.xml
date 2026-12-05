@@ -3,7 +3,33 @@
   <component name="AndroidTestResultsUserPreferences">
     <option name="androidTestResultsTableState">
       <map>
+        <entry key="-2028307338">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Tests" value="360" />
+                  <entry key="samsung SM-E176E" value="120" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
         <entry key="-1999219756">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Pixel_Tablet_API_26" value="120" />
+                  <entry key="Tests" value="360" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
+        <entry key="-1963472764">
           <value>
             <AndroidTestResultsTableState>
               <option name="preferredColumnWidths">
@@ -55,6 +81,19 @@
             </AndroidTestResultsTableState>
           </value>
         </entry>
+        <entry key="-1591421712">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Pixel_Tablet_API_26" value="120" />
+                  <entry key="Tests" value="360" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
         <entry key="-1540502914">
           <value>
             <AndroidTestResultsTableState>
@@ -63,6 +102,7 @@
                   <entry key="Duration" value="90" />
                   <entry key="Pixel_Tablet_API_26" value="120" />
                   <entry key="Tests" value="360" />
+                  <entry key="samsung SM-E176E" value="120" />
                 </map>
               </option>
             </AndroidTestResultsTableState>
@@ -115,6 +155,7 @@
                   <entry key="Duration" value="90" />
                   <entry key="Pixel_Tablet_API_26" value="120" />
                   <entry key="Tests" value="360" />
+                  <entry key="samsung SM-E176E" value="120" />
                 </map>
               </option>
             </AndroidTestResultsTableState>
@@ -135,6 +176,19 @@
           </value>
         </entry>
         <entry key="-993883562">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Pixel_Tablet_API_26" value="120" />
+                  <entry key="Tests" value="360" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
+        <entry key="-932860107">
           <value>
             <AndroidTestResultsTableState>
               <option name="preferredColumnWidths">
@@ -174,6 +228,19 @@
           </value>
         </entry>
         <entry key="-538361686">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Pixel_Tablet_API_26" value="120" />
+                  <entry key="Tests" value="360" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
+        <entry key="-383362250">
           <value>
             <AndroidTestResultsTableState>
               <option name="preferredColumnWidths">
@@ -294,6 +361,19 @@
             </AndroidTestResultsTableState>
           </value>
         </entry>
+        <entry key="376203157">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Tests" value="360" />
+                  <entry key="samsung SM-E176E" value="120" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
         <entry key="539253928">
           <value>
             <AndroidTestResultsTableState>
@@ -341,6 +421,32 @@
                   <entry key="Duration" value="90" />
                   <entry key="Pixel_Tablet_API_26" value="120" />
                   <entry key="Tests" value="360" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
+        <entry key="798401995">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Pixel_Tablet_API_26" value="120" />
+                  <entry key="Tests" value="360" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
+        <entry key="884136075">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Tests" value="360" />
+                  <entry key="samsung SM-E176E" value="120" />
                 </map>
               </option>
             </AndroidTestResultsTableState>
@@ -424,6 +530,32 @@
             </AndroidTestResultsTableState>
           </value>
         </entry>
+        <entry key="1252595588">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Pixel_Tablet_API_26" value="120" />
+                  <entry key="Tests" value="360" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
+        <entry key="1464659646">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Pixel_Tablet_API_26" value="120" />
+                  <entry key="Tests" value="360" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
         <entry key="1483096290">
           <value>
             <AndroidTestResultsTableState>
@@ -432,6 +564,7 @@
                   <entry key="Duration" value="90" />
                   <entry key="Pixel_Tablet_API_26" value="120" />
                   <entry key="Tests" value="360" />
+                  <entry key="samsung SM-E176E" value="120" />
                 </map>
               </option>
             </AndroidTestResultsTableState>
@@ -463,6 +596,19 @@
             </AndroidTestResultsTableState>
           </value>
         </entry>
+        <entry key="1706468448">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Tests" value="360" />
+                  <entry key="samsung SM-E176E" value="120" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
         <entry key="1896218675">
           <value>
             <AndroidTestResultsTableState>
@@ -471,6 +617,7 @@
                   <entry key="Duration" value="90" />
                   <entry key="Pixel_Tablet_API_26" value="120" />
                   <entry key="Tests" value="360" />
+                  <entry key="samsung SM-E176E" value="120" />
                 </map>
               </option>
             </AndroidTestResultsTableState>
