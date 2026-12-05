@@ -1,198 +1,229 @@
 package rahulstech.android.expensetracker.domain.impl
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.map
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import androidx.paging.map
 import dreammaker.android.expensetracker.database.IExpenseDatabase
 import dreammaker.android.expensetracker.database.dao.HistoryDao
+import dreammaker.android.expensetracker.database.dao.HistoryQueryBuilder
 import dreammaker.android.expensetracker.database.model.HistoryEntity
-import dreammaker.android.expensetracker.database.model.HistoryType
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import rahulstech.android.expensetracker.domain.AccountRepository
 import rahulstech.android.expensetracker.domain.GroupRepository
 import rahulstech.android.expensetracker.domain.HistoryFilterParameters
 import rahulstech.android.expensetracker.domain.HistoryRepository
 import rahulstech.android.expensetracker.domain.model.History
-import rahulstech.android.expensetracker.domain.model.HistoryTotalCreditTotalDebit
+import rahulstech.android.expensetracker.domain.model.HistoryTotalIncomeTotalExpense
+import rahulstech.android.expensetracker.domain.model.HistoryType
+import rahulstech.android.expensetracker.domain.model.HistoryTypeTotal
 import rahulstech.android.expensetracker.domain.model.toHistory
+import java.math.BigDecimal
+import java.time.LocalDate
 import javax.inject.Inject
 
 class HistoryRepositoryImpl @Inject constructor(
     private val db: IExpenseDatabase,
+    private val historyDao: HistoryDao,
     private val accountRepository: AccountRepository,
     private val groupRepository: GroupRepository,
 ): HistoryRepository {
 
-    private val historyDao: HistoryDao = db.historyDao
+    override fun getPagedHistories(params: HistoryFilterParameters): Flow<PagingData<History>> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = 30
+            ),
+            pagingSourceFactory = {
+                historyDao.getPagedHistories(params.getHistoryQueryBuilder().build())
+            }
+        ).flow.flowOn(Dispatchers.IO).map { pagingData ->
+            pagingData.map { it.toHistory() }
+        }
+    }
 
-    override fun insertHistory(history: History): History =
-        db.runInTransaction<History> {
-            // insert history
+    override fun getHistoryTypeTotals(params: HistoryFilterParameters): Flow<List<HistoryTypeTotal>> {
+        val builder = params.getHistoryQueryBuilder()
+        return historyDao.getHistoryTypeTotals(builder.buildTypeTotals())
+            .map { items ->
+                if (items.isEmpty()) {
+                    HistoryType.entries.map {
+                        HistoryTypeTotal(it, BigDecimal.ZERO)
+                    }
+                }
+                else {
+                    items.map { item ->
+                        HistoryTypeTotal(
+                            type = HistoryType.valueOf(item.type),
+                            total = item.total
+                        )
+                    }
+                }
+            }
+    }
+
+    override fun getTotalIncomeExpense(
+        start: LocalDate,
+        end: LocalDate
+    ): Flow<HistoryTotalIncomeTotalExpense> {
+        val builder = HistoryQueryBuilder().apply {
+            historyTypes = listOf(HistoryType.CREDIT_INCOME.name, HistoryType.DEBIT_EXPENSE.name)
+            dateStart = start
+            dateEnd = end
+        }
+        return historyDao.getHistoryTypeTotals(builder.buildTypeTotals())
+            .map { typeTotals ->
+                val typeToTotal = typeTotals.associate { it.type to it.total }
+                val totalIncome = typeToTotal[HistoryType.CREDIT_INCOME.name] ?: BigDecimal.ZERO
+                val totalExpense = typeToTotal[HistoryType.DEBIT_EXPENSE.name] ?: BigDecimal.ZERO
+                HistoryTotalIncomeTotalExpense(totalIncome, totalExpense)
+            }
+    }
+
+    override suspend fun createHistory(history: History): History {
+        return db.runInTransaction {
             val entity = history.toHistoryEntity()
-            val id = historyDao.insertHistory(entity)
+            val id = historyDao.insert(entity)
 
-            // update balance
-            updateAccountBalance(entity)
-            updateAccountBalance(entity,false)
-            updateGroupDue(entity)
-
-            history.id = id
-            history
+            updateAccountBalanceSync(entity)
+            updateAccountBalanceSync(entity, false)
+            updateGroupBalanceSync(entity)
+            
+            history.copy(id=id)
         }
+    }
 
-    override fun findHistoryById(id: Long): History? =
-        historyDao.findHistoryById(id)?.toHistory()
+    override fun getHistoryById(id: Long): Flow<History?> {
+        return historyDao.findHistoryDetailsByIdFlow(id).map { it?.toHistory() }.flowOn(Dispatchers.IO)
+    }
 
-    override fun getLiveHistoryById(id: Long): LiveData<History?> =
-        historyDao.getLiveHistoryById(id).map { it?.toHistory() }
-
-    override fun getPagedHistories(params: HistoryFilterParameters): Flow<PagingData<History>> =
-        params.getPagedHistories(historyDao)
-
-    override fun getTotalCreditDebit(params: HistoryFilterParameters): Flow<HistoryTotalCreditTotalDebit> =
-        params.getTotalCreditDebit(historyDao)
-
-    override fun updateHistory(history: History): Boolean =
-        db.runInTransaction<Boolean> {
-            val oldEntity = historyDao.findHistoryById(history.id)?.history
-            if (null == oldEntity) {
-                return@runInTransaction false
-            }
-
+    override suspend fun editHistory(history: History): Boolean {
+        return db.runInTransaction {
+            val oldEntity = historyDao.findHistoryDetailsByIdFlow(history.id).first()?.history ?: return@runInTransaction false
             val newEntity = history.toHistoryEntity()
-            val changes = historyDao.updateHistory(newEntity)
-
+            val changes = historyDao.update(newEntity)
             if (changes == 1) {
-                resetAccountBalance(oldEntity)
-                resetAccountBalance(oldEntity,false)
-                resetGroupDue(oldEntity)
+                resetAccountBalanceSync(oldEntity)
+                resetAccountBalanceSync(oldEntity, false)
+                resetGroupBalanceSync(oldEntity)
+                updateAccountBalanceSync(newEntity)
+                updateAccountBalanceSync(newEntity, false)
+                updateGroupBalanceSync(newEntity)
 
-                updateAccountBalance(newEntity)
-                updateAccountBalance(newEntity,false)
-                updateGroupDue(newEntity)
-
-                return@runInTransaction true
+                true
             }
-            false
+            else false
         }
+    }
 
-    override fun deleteHistory(id: Long, reset: Boolean) {
+    override suspend fun removeHistory(id: Long, reset: Boolean) {
         db.runInTransaction {
             if (reset) {
-                val entity = historyDao.findHistoryById(id)?.history
-                if (null == entity) {
-                    return@runInTransaction
+                val entity = historyDao.findHistoryDetailsByIdFlow(id).first()?.history ?: return@runInTransaction
+                if (1 == historyDao.delete(id)) {
+                    resetAccountBalanceSync(entity)
+                    resetAccountBalanceSync(entity, false)
+                    resetGroupBalanceSync(entity)
                 }
-                if (1 == historyDao.deleteHistory(id)) {
-                    resetAccountBalance(entity)
-                    resetAccountBalance(entity,false)
-                    resetGroupDue(entity)
-                }
-            }
-            else {
-                historyDao.deleteHistory(id)
+            } else {
+                historyDao.delete(id)
             }
         }
     }
 
-    override fun deleteMultipleHistories(ids: List<Long>, reset: Boolean) {
+    override suspend fun removeMultipleHistories(ids: List<Long>, reset: Boolean) {
         if (reset) {
-            ids.forEach { id ->
-                deleteHistory(id,true)
-            }
-        }
-        else {
-            historyDao.deleteMultipleHistories(ids)
+            // TODO: improve balance calculation
+            ids.forEach { removeHistory(it, true) }
+        } else {
+            historyDao.deleteMultiple(ids)
         }
     }
 
-    // utility methods
+    // utility methods (Sync versions for use inside Transactions)
 
-    private fun updateAccountBalance(history: HistoryEntity, primary: Boolean = true) {
+    private suspend fun updateAccountBalanceSync(history: HistoryEntity, primary: Boolean = true) {
+        val type = HistoryType.valueOf(history.type)
         if (primary) {
-            when(history.type) {
-                HistoryType.CREDIT -> {
-                    history.primaryAccountId?.let { id ->
-                        accountRepository.creditBalance(id,history.amount)
+            history.primaryAccountId?.let { accountId ->
+                when(type) {
+                    HistoryType.CREDIT,
+                    HistoryType.CREDIT_INCOME -> {
+                        accountRepository.increaseBalance(accountId, history.amount)
                     }
-                }
-                HistoryType.DEBIT,
-                HistoryType.TRANSFER -> {
-                    history.primaryAccountId?.let{ id ->
-                        accountRepository.debitBalance(id,history.amount)
+                    HistoryType.DEBIT,
+                    HistoryType.DEBIT_EXPENSE,
+                    HistoryType.TRANSFER -> {
+                        accountRepository.decreaseBalance(accountId, history.amount)
                     }
                 }
             }
+        } else if (type == HistoryType.TRANSFER) {
+            history.secondaryAccountId?.let { accountId ->
+                accountRepository.increaseBalance(accountId, history.amount)
+            }
         }
-        else {
-            when(history.type) {
-                HistoryType.TRANSFER -> {
-                    history.secondaryAccountId?.let { id ->
-                        accountRepository.creditBalance(id,history.amount)
+    }
+
+    private suspend fun resetAccountBalanceSync(history: HistoryEntity, primary: Boolean = true) {
+        val type = HistoryType.valueOf(history.type)
+        if (primary) {
+            history.primaryAccountId?.let { accountId ->
+                when(type) {
+                    HistoryType.CREDIT,
+                    HistoryType.CREDIT_INCOME -> {
+                        accountRepository.decreaseBalance(accountId, history.amount)
                     }
+                    HistoryType.DEBIT,
+                    HistoryType.DEBIT_EXPENSE,
+                    HistoryType.TRANSFER -> {
+                        accountRepository.increaseBalance(accountId, history.amount)
+                    }
+                }
+            }
+        } else if (type == HistoryType.TRANSFER) {
+            history.secondaryAccountId?.let { accountId ->
+                accountRepository.decreaseBalance(accountId, history.amount)
+            }
+        }
+    }
+
+    private suspend fun updateGroupBalanceSync(history: HistoryEntity) {
+        val type = HistoryType.valueOf(history.type)
+        history.groupId?.let { groupId ->
+            when(type) {
+                HistoryType.CREDIT,
+                HistoryType.CREDIT_INCOME -> {
+                    groupRepository.increaseBalance(groupId, history.amount)
+                }
+                HistoryType.DEBIT,
+                HistoryType.DEBIT_EXPENSE -> {
+                    groupRepository.decreaseBalance(groupId, history.amount)
                 }
                 else -> {}
             }
         }
     }
 
-    private fun resetAccountBalance(history: HistoryEntity, primary: Boolean = true) {
-        if (primary) {
-            when(history.type) {
-                HistoryType.CREDIT -> {
-                    history.primaryAccountId?.let { id ->
-                        accountRepository.debitBalance(id,history.amount)
-                    }
+    private suspend fun resetGroupBalanceSync(history: HistoryEntity) {
+        val type = HistoryType.valueOf(history.type)
+        history.groupId?.let { groupId ->
+            when(type) {
+                HistoryType.CREDIT,
+                HistoryType.CREDIT_INCOME -> {
+                    groupRepository.decreaseBalance(groupId, history.amount)
                 }
                 HistoryType.DEBIT,
-                HistoryType.TRANSFER -> {
-                    history.primaryAccountId?.let{ id ->
-                        accountRepository.creditBalance(id,history.amount)
-                    }
-                }
-            }
-        }
-        else {
-            when(history.type) {
-                HistoryType.TRANSFER -> {
-                    history.secondaryAccountId?.let { id ->
-                        accountRepository.debitBalance(id,history.amount)
-                    }
+                HistoryType.DEBIT_EXPENSE -> {
+                    groupRepository.increaseBalance(groupId, history.amount)
                 }
                 else -> {}
             }
         }
-    }
 
-    private fun updateGroupDue(history: HistoryEntity) {
-        when(history.type) {
-            HistoryType.CREDIT -> {
-                history.groupId?.let { id ->
-                    groupRepository.debitDue(id,history.amount)
-                }
-            }
-            HistoryType.DEBIT -> {
-                history.groupId?.let { id ->
-                    groupRepository.creditDue(id,history.amount)
-                }
-            }
-            else -> {}
-        }
-    }
-
-    private fun resetGroupDue(history: HistoryEntity, ) {
-        when(history.type) {
-            HistoryType.CREDIT -> {
-                history.groupId?.let { id ->
-                    groupRepository.creditDue(id,history.amount)
-                }
-            }
-            HistoryType.DEBIT -> {
-                history.groupId?.let { id ->
-                    groupRepository.debitDue(id,history.amount)
-                }
-            }
-            else -> {}
-        }
     }
 }

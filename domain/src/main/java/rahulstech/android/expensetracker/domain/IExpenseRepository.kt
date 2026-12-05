@@ -7,8 +7,4 @@ interface IExpenseRepository {
     val groupRepository: GroupRepository
 
     val historyRepository: HistoryRepository
-
-    val backupRepository: BackupRepository
-
-    val restoreRepository: RestoreRepository
 }

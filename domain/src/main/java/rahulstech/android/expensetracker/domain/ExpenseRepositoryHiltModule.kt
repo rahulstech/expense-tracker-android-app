@@ -5,38 +5,34 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import rahulstech.android.expensetracker.domain.impl.AccountRepositoryImpl
-import rahulstech.android.expensetracker.domain.impl.BackupRepositoryImpl
+import rahulstech.android.expensetracker.domain.impl.ExpenseRepository
 import rahulstech.android.expensetracker.domain.impl.GroupRepositoryImpl
 import rahulstech.android.expensetracker.domain.impl.HistoryRepositoryImpl
 import rahulstech.android.expensetracker.domain.impl.LocalCacheImpl
-import rahulstech.android.expensetracker.domain.impl.RestoreRepositoryImpl
 import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
-abstract class ExpenseRepositoryHiltModule {
+interface ExpenseRepositoryHiltModule {
 
     @Binds
     @Singleton
-    abstract fun accountRepository(impl: AccountRepositoryImpl): AccountRepository
+    fun expenseRepository(impl: ExpenseRepository): IExpenseRepository
+
 
     @Binds
     @Singleton
-    abstract fun groupRepository(impl: GroupRepositoryImpl): GroupRepository
+    fun accountRepository(impl: AccountRepositoryImpl): AccountRepository
 
     @Binds
     @Singleton
-    abstract fun historyRepository(impl: HistoryRepositoryImpl): HistoryRepository
+    fun groupRepository(impl: GroupRepositoryImpl): GroupRepository
 
     @Binds
     @Singleton
-    abstract fun localCache(impl: LocalCacheImpl): LocalCache
+    fun historyRepository(impl: HistoryRepositoryImpl): HistoryRepository
 
     @Binds
     @Singleton
-    abstract fun backupRepository(impl: BackupRepositoryImpl): BackupRepository
-
-    @Binds
-    @Singleton
-    abstract fun restoreRepository(impl: RestoreRepositoryImpl): RestoreRepository
+    fun localCache(impl: LocalCacheImpl): LocalCache
 }
