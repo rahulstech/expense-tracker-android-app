@@ -51,8 +51,9 @@ android {
 
     ksp {
         arg("room.schemaLocation", "$projectDir/schemas")
-        arg("room.incremental", "true")
+        arg("room.incremental", "false")
         arg("room.expandProjection", "true")
+        arg("args.generateKotlin", "true")
     }
 }
 
@@ -78,6 +79,6 @@ dependencies {
     // test
     testImplementation libs.junit
     androidTestImplementation libs.junit.android
-    androidTestImplementation libs.android.runnner
+    androidTestImplementation libs.android.runner
     androidTestImplementation libs.coroutine.test
 }

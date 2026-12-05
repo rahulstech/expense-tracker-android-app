@@ -1,19 +1,26 @@
 package dreammaker.android.expensetracker.database
 
+import android.content.Context
 import dreammaker.android.expensetracker.database.dao.AccountDao
 import dreammaker.android.expensetracker.database.dao.GroupDao
 import dreammaker.android.expensetracker.database.dao.HistoryDao
-import java.util.concurrent.Callable
+import java.io.File
+import java.io.InputStream
+import java.io.OutputStream
 
 interface IExpenseDatabase {
 
-    fun runInTransaction(task: Runnable)
-
-    fun <V> runInTransaction(task: Callable<V>): V
+    suspend fun <V> runInTransaction(task: suspend ()->V): V
 
     val historyDao: HistoryDao
 
     val accountDao: AccountDao
 
     val groupDao: GroupDao
+
+    fun getDatabaseFile(context: Context): File
+
+    fun backupDatabase(context: Context, outputStream: OutputStream)
+
+    fun restoreDatabase(context: Context, inputStream: InputStream)
 }

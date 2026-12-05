@@ -1,24 +1,22 @@
 package dreammaker.android.expensetracker.database.dao
 
 import androidx.paging.PagingSource
-import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dreammaker.android.expensetracker.database.ExpensesDatabase
 import dreammaker.android.expensetracker.database.createInMemoryDB
 import dreammaker.android.expensetracker.database.fake.FakeDataCallbacks
-import dreammaker.android.expensetracker.database.model.AccountIdName
-import dreammaker.android.expensetracker.database.model.GroupIdName
-import dreammaker.android.expensetracker.database.model.HistoryDetails
 import dreammaker.android.expensetracker.database.model.HistoryEntity
-import dreammaker.android.expensetracker.database.model.HistoryType
-import dreammaker.android.expensetracker.database.runOnLiveDataResultReceived
+import dreammaker.android.expensetracker.database.model.TypeTotal
 import junit.framework.TestCase.assertEquals
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.math.BigDecimal
 import java.time.LocalDate
 
 @RunWith(AndroidJUnit4::class)
@@ -40,91 +38,16 @@ class HistoryDaoTest {
     }
 
     // -------------------------------------------------------------
-    // INSERT
-    // -------------------------------------------------------------
-
-    @Test
-    fun insertHistory() {
-        val history = HistoryEntity(
-            id = 0,
-            type = HistoryType.DEBIT,
-            primaryAccountId = 1,
-            secondaryAccountId = null,
-            groupId = 1,
-            amount = 77.0f,
-            date = LocalDate.of(2025, 4, 1),
-            note = "extra test history"
-        )
-
-        val id = dao.insertHistory(history)
-
-        val actual = dao.findHistoryById(id)
-        val expected = history.copy(id=id)
-
-        assertTrue("id must be a positive number", id > 0)
-        assertEquals("inserted history not found by id", expected, actual?.history)
-    }
-
-    // -------------------------------------------------------------
-    // FIND BY ID
-    // -------------------------------------------------------------
-
-    @Test
-    fun findHistoryByInvalidId() {
-        val actual = dao.findHistoryById(999)
-        assertEquals(null, actual)
-    }
-
-    // -------------------------------------------------------------
-    // LIVE: Single History
-    // -------------------------------------------------------------
-
-    @Test
-    fun getLiveHistoryById() {
-        runOnLiveDataResultReceived(dao.getLiveHistoryById(2)) { actual ->
-
-            val history = HistoryEntity(
-                id = 2,
-                type = HistoryType.CREDIT,
-                primaryAccountId = 2,
-                secondaryAccountId = null,
-                groupId = 1,
-                amount = 150f,
-                date = LocalDate.of(2025, 2, 26),
-                note = "transaction 2"
-            )
-            val primaryAccount = AccountIdName(2,"Account 2")
-            val group = GroupIdName(1,"Group 1")
-            val expected = HistoryDetails(
-                history = history,
-                primaryAccount = primaryAccount,
-                secondaryAccount = null,
-                group = group,
-            )
-
-            assertEquals(expected, actual)
-        }
-    }
-
-    // -------------------------------------------------------------
     // PAGINATION
     // -------------------------------------------------------------
-
-    @Test
-    fun getHistoriesPagination() {
-        val list = dao.getHistories(2, 0)
-
-        assertEquals(2, list.size)
-        assertEquals(1, list[0].id)
-        assertEquals(2, list[1].id)
-    }
 
     @Test
     fun getPagedHistories_returnsCorrectData() = runTest {
 
         // Raw query
-        val query = SimpleSQLiteQuery("SELECT * FROM histories WHERE `groupId` = ? ORDER BY `date` DESC", arrayOf(1))
-
+        val query = HistoryQueryBuilder().apply {
+            groups = listOf(1)
+        }.build()
         val pagingSource = dao.getPagedHistories(query)
 
         val result = pagingSource.load(
@@ -141,43 +64,89 @@ class HistoryDaoTest {
 
         val historyIds = data.map { it.history.id }
 
-        assertEquals("history ids mismatch",listOf<Long>(2,1), historyIds)
+        assertEquals("history ids mismatch",listOf<Long>(1,2), historyIds)
     }
 
     // -------------------------------------------------------------
-    // UPDATE
+    // Coroutine and Flow based DAO tests
     // -------------------------------------------------------------
 
     @Test
-    fun updateHistory() {
-        val updated = HistoryEntity(
-                id = 2,
-                type = HistoryType.CREDIT,
-                primaryAccountId = 2,
-                secondaryAccountId = null,
-                groupId = 1,
-                amount = 120f,
-                date = LocalDate.of(2025, 2, 24),
-                note = "updated note for test"
-            )
+    fun insert() = runTest {
+        val history = HistoryEntity(
+            id = 0,
+            type = "DEBIT",
+            primaryAccountId = 1,
+            secondaryAccountId = null,
+            groupId = 1,
+            amount = BigDecimal("100.00"),
+            date = LocalDate.of(2026, 5, 1),
+            note = "coroutine insert"
+        )
+        val id = dao.insert(history)
+        assertTrue(id > 0)
+        val actual = dao.findHistoryDetailsByIdFlow(id).first()
+        assertEquals(BigDecimal("100.00"), actual?.history?.amount)
+    }
 
-        val changes = dao.updateHistory(updated)
+    @Test
+    fun insertMultiple() = runTest {
+        val histories = listOf(
+            HistoryEntity(0, "DEBIT", 1, null, 1, BigDecimal("10.00"), LocalDate.now(), ""),
+            HistoryEntity(0, "CREDIT", 1, null, 1, BigDecimal("20.00"), LocalDate.now(), "")
+        )
+        dao.insertMultiple(histories)
+    }
+
+    @Test
+    fun findHistoryDetailsByIdFlow() = runTest {
+        val actual = dao.findHistoryDetailsByIdFlow(1).first()
+        assertEquals(1L, actual?.history?.id)
+    }
+
+    @Test
+    fun getHistories() = runTest {
+        val actual = dao.getHistories(2, 0)
+        assertEquals(2, actual.size)
+    }
+
+    @Test
+    fun update() = runTest {
+        val history = dao.getHistories(1, 0)[0]
+        val updated = history.copy(note = "updated note")
+        dao.update(updated)
+        val actual = dao.findHistoryDetailsByIdFlow(history.id).first()
+        assertEquals("updated note", actual?.history?.note)
+    }
+
+    @Test
+    fun delete() = runTest {
+        val changes = dao.delete(1)
         assertEquals(1, changes)
-    }
-
-    // -------------------------------------------------------------
-    // DELETE
-    // -------------------------------------------------------------
-
-    @Test
-    fun deleteHistory() {
-        val changes = dao.deleteHistory(4)
-        assertEquals(1, changes)
+        val actual = dao.findHistoryDetailsByIdFlow(1).first()
+        assertNull(actual)
     }
 
     @Test
-    fun deleteMultipleHistories() {
-        val changes = dao.deleteMultipleHistories(listOf(1, 2))
+    fun deleteMultiple() = runTest {
+        val changes = dao.deleteMultiple(listOf(1, 2))
         assertEquals(2, changes)
+    }
+
+
+    @Test
+    fun getTypeTotals() = runTest {
+        val builder = HistoryQueryBuilder().apply {
+            historyTypes = listOf("DEBIT", "CREDIT")
+            dateRange = LocalDate.of(2026,1,1) to LocalDate.of(2026,2,28)
+        }
+        val query = builder.buildTypeTotals()
+        val typeTotals = dao.getHistoryTypeTotals(query).first()
+
+        assertEquals(listOf(
+            TypeTotal("CREDIT", BigDecimal("201.56")),
+            TypeTotal("DEBIT", BigDecimal("190.00"))),
+            typeTotals
+        )
     }
 }
