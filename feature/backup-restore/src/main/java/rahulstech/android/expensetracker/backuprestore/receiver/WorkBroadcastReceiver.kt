@@ -15,10 +15,29 @@ class WorkBroadcastReceiver: BroadcastReceiver() {
     @Inject lateinit var agentSettingsProvider: AgentSettingsProvider
 
     companion object {
-        const val ACTION_CANCEL_WORK = "rahulstecch.android.expensetracker.action.CANCEL_WORK"
-        const val ACTION_UPDATE_LAST_BACKUP_MILLIS = "rahulstecch.android.expensetracker.action.UPDATE_LAST_BACKUP_MILLIS"
+        const val ACTION_CANCEL_WORK = "rahulstech.android.expensetracker.action.CANCEL_WORK"
+
+        const val ACTION_UPDATE_LAST_BACKUP_MILLIS = "rahulstech.android.expensetracker.action.UPDATE_LAST_BACKUP_MILLIS"
+
+        const val ACTION_RESTART_APP = "rahulstech.android.expensetracker.action.RESTART_APP"
+
         const val EXTRA_WORK_NAME = "extra_work_name"
-        const val EXTRA_LOCAL_BACKUP = "extra_local_backup"
+
+
+
+        fun createCancelWorkIntent(context: Context, workName: String): Intent {
+            return Intent(context.applicationContext, WorkBroadcastReceiver::class.java).apply {
+                action = ACTION_CANCEL_WORK
+                putExtra(EXTRA_WORK_NAME, workName)
+            }
+        }
+
+        fun notifyRestartApp(context: Context) {
+            val intent = Intent(context.applicationContext, WorkBroadcastReceiver::class.java).apply {
+                action = ACTION_RESTART_APP
+            }
+            context.sendBroadcast(intent)
+        }
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -26,7 +45,8 @@ class WorkBroadcastReceiver: BroadcastReceiver() {
         val action = intent.action
         when(action) {
             ACTION_CANCEL_WORK -> cancelWork(appContext, intent)
-            ACTION_UPDATE_LAST_BACKUP_MILLIS -> updateLastBackupMillis(appContext, intent)
+            ACTION_UPDATE_LAST_BACKUP_MILLIS -> updateLastBackupMillis()
+            ACTION_RESTART_APP -> restartApp(context)
         }
     }
 
@@ -37,7 +57,20 @@ class WorkBroadcastReceiver: BroadcastReceiver() {
         }
     }
 
-    private fun updateLastBackupMillis(appContext: Context, intent: Intent) {
+    private fun updateLastBackupMillis() {
         agentSettingsProvider.setLastLocalBackupNow()
+    }
+
+    private fun restartApp(context: Context) {
+        val packageManager = context.packageManager
+        val intent = packageManager.getLaunchIntentForPackage(context.packageName)
+        val componentName = intent?.component
+        val mainIntent = Intent.makeRestartActivityTask(componentName)
+
+        // Required if calling from an Application context or non-Activity context
+        mainIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+        context.startActivity(mainIntent)
+        Runtime.getRuntime().exit(0)
     }
 }

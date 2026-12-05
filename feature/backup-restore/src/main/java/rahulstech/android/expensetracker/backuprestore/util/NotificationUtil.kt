@@ -3,50 +3,16 @@ package rahulstech.android.expensetracker.backuprestore.util
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.graphics.drawable.IconCompat
-import androidx.work.Data
-import androidx.work.workDataOf
 import rahulstech.android.expensetracker.backuprestore.Constants
 import rahulstech.android.expensetracker.backuprestore.R
+import rahulstech.android.expensetracker.backuprestore.model.Progress
 import rahulstech.android.expensetracker.backuprestore.receiver.WorkBroadcastReceiver
-
-
-data class Progress(
-    val current: Int,
-    val max: Int,
-    val message: String?,
-) {
-    companion object {
-
-        fun unbounded(current: Int, message: String? = null): Progress = Progress(current,-1,message)
-
-        fun infinite( message: String? = null): Progress = Progress(-1,-1,message)
-    }
-
-    val isInFinite: Boolean get() = current < 0 && max < 0
-
-    val isUnbounded: Boolean get() = current >= 0 && max < 0
-
-    fun toWorkData(): Data = workDataOf(
-        Constants.DATA_PROGRESS_MESSAGE to message,
-        Constants.DATA_PROGRESS_CURRENT to current,
-        Constants.DATA_PROGRESS_MAX to max
-    )
-}
-
-object NotificationConstants {
-    const val BACKUP_NOTIFICATION_ID = 55
-    const val RESTORE_NOTIFICATION_ID = 56
-    const val NOTIFICATION_CHANNEL_ID_BACKUP_RESTORE = "rahulstech.android.expensetracker.notificationchannel.BACKUP_RESTORE"
-    const val NOTIFICATION_CHANNEL_NAME_BACKUP_RESTORE = "Backup and Restore"
-    const val NOTIFICATION_CHANNEL_DESCRIPTION_BACKUP_RESTORE = "App backup and restore notifications"
-}
 
 class NotificationBuilder(private val context: Context) {
     private var title: CharSequence? = null
@@ -73,7 +39,7 @@ class NotificationBuilder(private val context: Context) {
     }
 
     fun setProgress(current: Int, max: Int, message: String? = null) {
-        progress = Progress(current,max,message)
+        progress = Progress(current, max, message)
     }
 
     fun setSmallIconResource(@DrawableRes resId: Int) {
@@ -104,7 +70,6 @@ class NotificationBuilder(private val context: Context) {
 }
 
 class NotificationActionBuilder(
-    private val context: Context,
     val action: PendingIntent,
     val actionLabel: String
 ) {
@@ -119,8 +84,8 @@ fun createNotificationChannel(context: Context, channelId: String) {
     var channel = manager.getNotificationChannelCompat(channelId)
     if (null == channel) {
         channel = NotificationChannelCompat.Builder(channelId,NotificationManagerCompat.IMPORTANCE_DEFAULT)
-            .setDescription(NotificationConstants.NOTIFICATION_CHANNEL_DESCRIPTION_BACKUP_RESTORE)
-            .setName(NotificationConstants.NOTIFICATION_CHANNEL_NAME_BACKUP_RESTORE)
+            .setDescription(Constants.NOTIFICATION_CHANNEL_DESCRIPTION_BACKUP_RESTORE)
+            .setName(Constants.NOTIFICATION_CHANNEL_NAME_BACKUP_RESTORE)
             .setShowBadge(false)
             .build()
         manager.createNotificationChannel(channel)
@@ -136,24 +101,20 @@ fun createBackupNotification(context: Context, message: CharSequence = ""): Noti
         setSmallIconResource(R.drawable.sd_card)
 
         val flags = PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE
-        val intentCancelWork = Intent(appContext, WorkBroadcastReceiver::class.java).apply {
-            setAction(WorkBroadcastReceiver.ACTION_CANCEL_WORK)
-            putExtra(WorkBroadcastReceiver.EXTRA_WORK_NAME, Constants.TAG_BACKUP_WORK)
-        }
+        val intentCancelWork = WorkBroadcastReceiver.createCancelWorkIntent(context,Constants.TAG_BACKUP_WORK)
         val pendingIntentCancelBackup = PendingIntent.getBroadcast(
             context.applicationContext,
             Constants.REQUEST_CANCEL_BACKUP,
             intentCancelWork,
             flags)
         val action = NotificationActionBuilder(
-            context,
             pendingIntentCancelBackup,
             appContext.getString(R.string.label_cancel)
         ).create()
         addActions(action)
     }
-    createNotificationChannel(context, NotificationConstants.NOTIFICATION_CHANNEL_ID_BACKUP_RESTORE)
-    return builder.create(NotificationConstants.NOTIFICATION_CHANNEL_ID_BACKUP_RESTORE)
+    createNotificationChannel(context, Constants.NOTIFICATION_CHANNEL_ID_BACKUP_RESTORE)
+    return builder.create(Constants.NOTIFICATION_CHANNEL_ID_BACKUP_RESTORE)
 }
 
 fun createRestoreNotification(context: Context, builder: NotificationBuilder): Notification {
@@ -162,8 +123,8 @@ fun createRestoreNotification(context: Context, builder: NotificationBuilder): N
         setTitleResource(R.string.notification_title_restore)
         setSmallIconResource(R.drawable.arrow_circle_down)
     }
-    createNotificationChannel(appContext,NotificationConstants.NOTIFICATION_CHANNEL_ID_BACKUP_RESTORE)
-    return builder.create(NotificationConstants.NOTIFICATION_CHANNEL_ID_BACKUP_RESTORE)
+    createNotificationChannel(appContext,Constants.NOTIFICATION_CHANNEL_ID_BACKUP_RESTORE)
+    return builder.create(Constants.NOTIFICATION_CHANNEL_ID_BACKUP_RESTORE)
 }
 
 fun createRestoreNotification(context: Context, message: CharSequence = ""): Notification {
@@ -173,6 +134,6 @@ fun createRestoreNotification(context: Context, message: CharSequence = ""): Not
         setMessage(message)
         setSmallIconResource(R.drawable.arrow_circle_down)
     }
-    createNotificationChannel(appContext,NotificationConstants.NOTIFICATION_CHANNEL_ID_BACKUP_RESTORE)
-    return builder.create(NotificationConstants.NOTIFICATION_CHANNEL_ID_BACKUP_RESTORE)
+    createNotificationChannel(appContext,Constants.NOTIFICATION_CHANNEL_ID_BACKUP_RESTORE)
+    return builder.create(Constants.NOTIFICATION_CHANNEL_ID_BACKUP_RESTORE)
 }

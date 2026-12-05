@@ -1,38 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <string name="activity_title_backup_restore">Backup Restore</string>
+    <string name="activity_title_backup_restore">Backup &amp; Restore</string>
 
-    <string name="description_backup_settings">Backup</string>
-    <string name="label_last_local_backup_time">Local Backup</string>
+    <string name="label_backup">Backup</string>
+    <string name="label_last_local_backup_time">Local Backup: %1$s</string>
     <string name="label_last_local_backup_time_never">Never</string>
-    <string name="notification_title_backup">Backup</string>
-    <string name="notification_message_backup">Backup in progress</string>
-    <string name="notification_title_restore">Restore</string>
-    <string name="notification_message_restore">Restore in progress</string>
-
-    <string name="message_backup_start">Local backup start</string>
-    <string name="message_backup_progress">Backup in progress</string>
     <string name="label_start_backup">Start Backup</string>
     <string name="label_auto_backup">Auto Backup</string>
-    <string name="backup_frequency_never">Never</string>
-    <string name="backup_frequency_daily">Daily</string>
-    <string name="backup_frequency_weekly">Weekly</string>
-
-    <string name="description_restore_settings">Restore</string>
+    <string name="label_restore">Restore</string>
     <string name="label_open_restore_local">Restore Local</string>
-    <string name="label_start_restore">Start Restore</string>
+    <string name="label_cancel">Cancel</string>
+    <string name="label_backup_frequency_never">Never</string>
+    <string name="label_backup_frequency_daily">Daily</string>
+    <string name="label_backup_frequency_weekly">Weekly</string>
+    <string name="label_attention">Attention</string>
 
-    <string name="message_json_restore">Restoring</string>
-    <string name="message_pick_backup_file_instruction">
-        Go to the directory ExpenseTracker > backup and choose one of the .tar.gz file.
+    <string name="notification_title_backup">Backup</string>
+    <string name="notification_title_restore">Restore</string>
+    <string name="notification_message_backup">Backup in progress</string>
+    <string name="notification_message_restore">Restore in progress</string>
+    <string name="message_no_backup_file_picked">No file selected, can not restore.</string>
+    <string name="message_warn_data_delete_on_restore">
+        Restoring will overwrite all existing data. Back up your current data first if you don\'t want to lose it.
+    </string>
+    <string name="description_local_restore">
+        Restore your data from a local backup stored in \n%1$s.
+        Tap the button below and select the most recent file. Backups are named [date_time]_backup.tar.gz.
+    </string>
+    <string name="description_local_backup">
+        Backup files are stored in \n%1$s.
     </string>
 
 
-    <string name="label_cancel">Cancel</string>
-    <string name="label_choose">Choose</string>
-    <string name="message_no_backup_file_picked">No file selected, can not restore.</string>
-    <string name="message_invalid_backup_file_type">Invalid backup file. Can not restore %1$s</string>
-    <string name="message_backup_progress_copying">Copying</string>
-    <string name="message_backup_progress_archiving">Archiving</string>
 </resources>

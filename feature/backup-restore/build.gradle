@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin)
     alias(libs.plugins.kapt)
     alias(libs.plugins.hilt.gradle.plugin)
+    alias(libs.plugins.compose.compiler)
 }
 
 android {
@@ -20,6 +21,7 @@ android {
 
     buildFeatures {
         viewBinding true
+        compose true
     }
 
     buildTypes {
@@ -34,7 +36,6 @@ android {
     }
     kotlinOptions {
         jvmTarget = '17'
-        languageVersion = '2.0'
     }
     kapt {
         correctErrorTypes true
@@ -48,13 +49,14 @@ dependencies {
 
     // modules
     implementation project(':core')
-    compileOnly project(':domain')
+    compileOnly project(':database')
 
     // architecture
     implementation libs.core.ktx
     implementation libs.appcompat
     implementation libs.viewmodel
     implementation libs.activity
+    implementation libs.androidx.activity.compose
 
     // work manager
     api libs.workmanager.runtime
@@ -70,19 +72,12 @@ dependencies {
     // archive file utility
     implementation libs.documentfile
 
-    // ui
-    implementation libs.material
-
-    // json
-    implementation libs.gson
-
     // gzip
-    implementation libs.apachec.compress
+    implementation libs.apache.compress
 
     // test
-    testImplementation project(":domain")
     testImplementation libs.junit
     androidTestImplementation libs.junit.android
-    androidTestImplementation libs.android.runnner
+    androidTestImplementation libs.android.runner
     androidTestImplementation libs.android.rules
 }

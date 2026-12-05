@@ -5,26 +5,15 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
-import android.webkit.MimeTypeMap
 import androidx.annotation.RequiresApi
 import androidx.core.content.contentValuesOf
-import androidx.core.net.toFile
-import androidx.documentfile.provider.DocumentFile
 import java.io.File
-import java.io.FileInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-
-data class FileEntry(
-    val displayName: String,
-    val mimeType: String,
-    val uri: Uri
-) {
-    fun isOfType(types: Array<String>) = mimeType in types
-}
+import java.util.Locale
 
 object FileUtil {
 
@@ -34,62 +23,25 @@ object FileUtil {
 
     private const val BACKUP_DIRECTORY = "backup"
 
-    private val EXTENSION_MIME_TYPE_MAP = mapOf(
-        "json" to "application/json",
-        "gz" to "application/gzip"
-    )
-
-    fun getBackupFileDetails(context: Context, uri: Uri): FileEntry {
-        val document = DocumentFile.fromSingleUri(context, uri)
-        val displayName = document?.name ?: ""
-        val extension = MimeTypeMap.getFileExtensionFromUrl(displayName)
-        val mimeType = EXTENSION_MIME_TYPE_MAP[extension] ?: "application/octet-stream"
-        return FileEntry(
-            displayName,
-            mimeType,
-            uri
-        )
-    }
+    private val PREFIX_DATETIME_FORMAT = DateTimeFormatter.ofPattern("MMM-dd-yyyy_HH_mm_ss_SSS", Locale.ENGLISH)
 
     fun openInputStream(context: Context, uri: Uri): InputStream {
-        return when(uri.scheme) {
-            "file" -> {
-                val file = uri.toFile()
-                FileInputStream(file)
-            }
-            "content" -> {
-                context.applicationContext.contentResolver.openInputStream(uri) ?: throw IllegalStateException("can not openInputStream for uri $uri")
-            }
-            else -> throw IllegalStateException("unknown schema ${uri.scheme}; can not openInputStream for $uri")
-        }
+        return context.applicationContext.contentResolver.openInputStream(uri)
+            ?: throw IllegalStateException("can not openInputStream for uri $uri")
     }
 
-    fun copy(src: InputStream, dest: OutputStream) {
-        src.copyTo(dest)
-    }
-
-    private fun getPublicBackupDirectoryRelative(): String {
+    fun openPublicBackupFile(context: Context, filename: String): OutputStream {
+        val filenameWithPrefix = applyBackupFileNamePrefix(filename)
         return if (Build.VERSION.SDK_INT >= 29) {
-            // media store relative path must end with / and must not start with /
-            // relative path must start with one of the scoped directories.
-            // for example: Documents, Downloads etc.
-            // all Environment.DIRECTORY_* are valid for start of relative path
-            "${Environment.DIRECTORY_DOCUMENTS}/$APP_DIRECTORY/$BACKUP_DIRECTORY/"
-        } else {
-            "$APP_DIRECTORY/$BACKUP_DIRECTORY/"
-        }
-    }
-
-    fun openPublicBackupFileOutputStream(context: Context, filename: String): OutputStream {
-        return if (Build.VERSION.SDK_INT >= 29) {
-            openPublicBackupFileOutputStream29(context.applicationContext, filename)
+            openPublicBackupFile29(context.applicationContext, filenameWithPrefix)
         }
         else {
-            openPublicBackupFileOutputStreamLegacy(filename)
+            openPublicBackupFile(filenameWithPrefix)
         }
     }
 
-    private fun openPublicBackupFileOutputStreamLegacy(filename: String): OutputStream {
+    // it requires WRITE_EXTERNAL_STORAGE permission
+    private fun openPublicBackupFile(filename: String): OutputStream {
         val dir = File(Environment.getExternalStorageDirectory(), getPublicBackupDirectoryRelative())
         val file = File(dir, filename)
         try {
@@ -104,24 +56,37 @@ object FileUtil {
     }
 
     @RequiresApi(29)
-    private fun openPublicBackupFileOutputStream29(appContext: Context, filename: String): OutputStream {
-        val contentResolver = appContext.contentResolver
-        val extension = MimeTypeMap.getFileExtensionFromUrl(filename)
-        val mimeType = EXTENSION_MIME_TYPE_MAP[extension] ?: "application/octet-stream"
+    private fun openPublicBackupFile29(context: Context, filename: String): OutputStream {
+        val contentResolver = context.contentResolver
+        val collection = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL)
+        val mimeType = "application/octet-stream"
         val relativePath = getPublicBackupDirectoryRelative()
         val values = contentValuesOf(
             MediaStore.Files.FileColumns.DISPLAY_NAME to filename,
             MediaStore.Files.FileColumns.MIME_TYPE to mimeType,
             MediaStore.Files.FileColumns.RELATIVE_PATH to relativePath,
         )
-        val uri = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL)
-        val contentUri = contentResolver.insert(uri, values)
+
+        val contentUri = contentResolver.insert(collection, values) // create new file
             ?: throw IllegalStateException("unable to create public backup file $filename in directory $relativePath")
-        return contentResolver.openOutputStream(contentUri) ?: throw IllegalStateException("unable to open OutputStream for backup file $relativePath/$filename")
+
+        return contentResolver.openOutputStream(contentUri, "wt") // write and truncate mode, ensures existing file replaced properly
+            ?: throw IllegalStateException("unable to open OutputStream for backup file $relativePath/$filename")
+    }
+
+     fun getPublicBackupDirectoryRelative(): String {
+        // The MediaStore relative path must not start with `/` and must end with `/`.
+        // It must begin with a valid public storage directory, such as
+        // Environment.DIRECTORY_DOWNLOADS or Environment.DIRECTORY_DOCUMENTS.
+        //
+        // NOTE: Use the Downloads directory because, on Android 13 (API 33) and
+        // later, the system document picker may not display `.tar.gz` files stored
+        // in the Documents directory.
+        return "${Environment.DIRECTORY_DOWNLOADS}/$APP_DIRECTORY/$BACKUP_DIRECTORY/"
+    }
+
+    private fun applyBackupFileNamePrefix(filename: String): String {
+        val prefix = LocalDateTime.now().format(PREFIX_DATETIME_FORMAT)
+        return "${prefix}_$filename"
     }
 }
-
-private val FILENAME_DATETIME_PATTERN = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")
-
-fun formatDateTimeInFilename(datetime: LocalDateTime = LocalDateTime.now()): String =
-    datetime.format(FILENAME_DATETIME_PATTERN)
