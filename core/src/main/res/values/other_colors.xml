@@ -1,13 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <color name="colorWhite">#FFFFFF</color>
-    <color name="colorBlack">#000000</color>
     <color name="colorCredit">#4B7831</color>
-    <color name="colorOnCredit">@color/colorWhite</color>
     <color name="colorDebit">#CC2929</color>
-    <color name="colorOnDebit">@color/colorWhite</color>
-    <color name="colorTransfer">#7842c6</color>
-    <color name="colorOnTransfer">@color/colorWhite</color>
 
 </resources>

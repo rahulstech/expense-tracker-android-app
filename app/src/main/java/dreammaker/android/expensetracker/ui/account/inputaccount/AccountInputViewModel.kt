@@ -1,72 +1,216 @@
 package dreammaker.android.expensetracker.ui.account.inputaccount
 
-import androidx.lifecycle.LiveData
+import android.util.Log
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Immutable
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dreammaker.android.expensetracker.ui.UIState
+import dreammaker.android.expensetracker.R
+import dreammaker.android.expensetracker.ui.model.UiDialog
+import dreammaker.android.expensetracker.ui.navigation.AppDestination
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import rahulstech.android.expensetracker.domain.AccountRepository
 import rahulstech.android.expensetracker.domain.model.Account
+import java.math.BigDecimal
 import javax.inject.Inject
+
+
+@Immutable
+data class AccountInputUiState(
+    val isEditing: Boolean = false,
+    val isLoading: Boolean = false,
+    val id: Long = 0,
+    val name: String = "",
+    val balance: String = "",
+    @param:StringRes val nameError: Int? = null,
+    @param:StringRes val balanceError: Int? = null,
+    val isSaving: Boolean = false,
+    val showDialog: UiDialog = UiDialog.None
+) {
+    fun reset(): AccountInputUiState {
+        return copy(
+            id = 0,
+            name = "",
+            balance = "",
+            nameError = null,
+            balanceError = null,
+            isSaving = false,
+            showDialog = UiDialog.None
+        )
+    }
+
+    fun toAccount(): Account {
+        val balance = balance.toBigDecimalOrNull() ?: BigDecimal.ZERO
+        return Account(id=id,name=name, balance=balance)
+    }
+}
+
+sealed interface AccountInputUiEvent {
+
+    data object SaveAccount: AccountInputUiEvent
+
+    data class NameChange(val name: String): AccountInputUiEvent
+
+    data class BalanceChange(val balance: String): AccountInputUiEvent
+
+    data object AddMoreAccount: AccountInputUiEvent
+
+    data object DismissDialog: AccountInputUiEvent
+}
+
+sealed interface AccountInputUiEffect {
+
+    data class ShowAccountLoadErrorAndExit(val cause: Throwable): AccountInputUiEffect
+
+    data object ShowAccountNotFoundAndExit: AccountInputUiEffect
+
+    data class ShowSaveSuccessful(val exit: Boolean): AccountInputUiEffect
+}
+
+private data class ValidationErrorResult(
+    @param:StringRes val nameError: Int? = null,
+    @param:StringRes val balanceError: Int? = null,
+)
 
 @HiltViewModel
 class AccountInputViewModel @Inject constructor(
+    private val savedState: SavedStateHandle,
     private val accountRepo: AccountRepository
 ): ViewModel() {
 
-    lateinit var accountLiveData: LiveData<Account?>
-
-    fun getStoredAccount(): Account? {
-        if (!::accountLiveData.isInitialized) {
-            return null
-        }
-        return accountLiveData.value
+    companion object {
+        private val TAG = AccountInputViewModel::class.simpleName
     }
 
-    fun findAccountById(id: Long): LiveData<Account?> {
-        if (!::accountLiveData.isInitialized) {
-            accountLiveData = accountRepo.getLiveAccountById(id)
+    private val _uiState = MutableStateFlow(AccountInputUiState())
+
+    val uiState: StateFlow<AccountInputUiState> = _uiState.asStateFlow()
+
+    private val _uiEffect = Channel<AccountInputUiEffect>()
+
+    val uiEffect: Flow<AccountInputUiEffect> = _uiEffect.receiveAsFlow()
+
+    init {
+        runCatching {
+            val route = savedState.toRoute(AppDestination.EditAccount::class)
+            loadAccountById(route.accountId)
         }
-        return accountLiveData
     }
 
-    private val _saveAccountState = MutableSharedFlow<UIState<Account>>(
-        replay = 0,
-        extraBufferCapacity = 1,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST
-    )
-    val saveAccountState: Flow<UIState<Account>?> get() = _saveAccountState
-
-    fun addAccount(account: Account) {
-        viewModelScope.launch(Dispatchers.IO) {
-            flow {
-                _saveAccountState.tryEmit(UIState.UILoading())
-                val savedAccount = accountRepo.insertAccount(account)
-                emit(savedAccount)
+    fun handleUiEvent(event: AccountInputUiEvent) {
+        when(event) {
+            is AccountInputUiEvent.NameChange -> {
+                _uiState.update {
+                    it.copy(name = event.name, nameError = null)
+                }
             }
-                .catch { error -> _saveAccountState.tryEmit(UIState.UIError(error,account)) }
-                .collect {
-                    _saveAccountState.tryEmit(UIState.UISuccess(it))
+            is AccountInputUiEvent.BalanceChange -> {
+                _uiState.update {
+                    it.copy(balance = event.balance, balanceError = null)
+                }
+            }
+            is AccountInputUiEvent.SaveAccount -> {
+                saveAccount()
+            }
+            is AccountInputUiEvent.AddMoreAccount -> {
+                _uiState.update {
+                    it.reset()
+                }
+            }
+            is AccountInputUiEvent.DismissDialog -> {
+                _uiState.update {
+                    it.copy(showDialog = UiDialog.None)
+                }
+            }
+        }
+    }
+
+    private fun loadAccountById(id: Long) {
+        viewModelScope.launch {
+            accountRepo.getAccountById(id)
+                .catch { cause ->
+                    _uiEffect.send(AccountInputUiEffect.ShowAccountLoadErrorAndExit(cause))
+                }
+                .collectLatest {
+                    it?.let { account ->
+                        _uiState.update { state ->
+                            state.copy(
+                                isEditing = true,
+                                id = account.id,
+                                name = account.name,
+                                balance = account.balance.toString(),
+                                isLoading = false
+                            )
+                        }
+                    } ?: _uiEffect.send(AccountInputUiEffect.ShowAccountNotFoundAndExit)
                 }
         }
     }
 
-    fun setAccount(account: Account) {
-        _saveAccountState.tryEmit(UIState.UILoading())
+    private fun saveAccount() {
         viewModelScope.launch(Dispatchers.IO) {
-            flow {
-                accountRepo.updateAccount(account)
-                emit(account)
+            _uiState.update { it.copy(isSaving = true, showDialog = UiDialog.PendingSave) }
+            val state = _uiState.value
+            val result = validateInput(state)
+            if (result == null) {
+                val account = state.toAccount()
+                runCatching {
+                    if (state.isEditing) {
+                        accountRepo.editAccount(account)
+                    }
+                    else {
+                        accountRepo.createAccount(account)
+                    }
+                }
+                    .onSuccess {
+                        _uiState.update {
+                            it.copy(
+                                isSaving = false,
+                                showDialog = if (state.isEditing) UiDialog.None else UiDialog.AddMore
+                            )
+                        }
+                        _uiEffect.send(AccountInputUiEffect.ShowSaveSuccessful(state.isEditing))
+                    }
+                    .onFailure { cause ->
+                        Log.e(TAG,"account save error", cause)
+                        _uiState.update { it.copy(isSaving = false, showDialog = UiDialog.SaveError(cause)) }
+                    }
             }
-                .catch { error -> _saveAccountState.tryEmit(UIState.UIError(error)) }
-                .collect { _saveAccountState.tryEmit(UIState.UISuccess(it)) }
+            else {
+                _uiState.update {
+                    it.copy(
+                        isSaving = true,
+                        nameError = result.nameError,
+                        balanceError = result.balanceError,
+                        showDialog = UiDialog.None
+                    )
+                }
+            }
         }
+    }
+
+    private fun validateInput(state: AccountInputUiState): ValidationErrorResult? {
+        val balance = state.balance.toBigDecimalOrNull()
+        val nameError: Int? = if (state.name.isBlank()) R.string.error_empty_input else null
+        val balanceError: Int? = if (state.balance.isNotBlank() && balance == null) R.string.error_non_numeric_input else null
+
+        if (nameError == null && balanceError == null) {
+            return null
+        }
+
+        return ValidationErrorResult(nameError,balanceError)
     }
 }

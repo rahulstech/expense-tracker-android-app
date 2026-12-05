@@ -1,143 +1,328 @@
 package dreammaker.android.expensetracker.ui.history.historyinput
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import android.util.Log
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dreammaker.android.expensetracker.ui.UIState
+import dreammaker.android.expensetracker.R
+import dreammaker.android.expensetracker.ui.model.UiDialog
+import dreammaker.android.expensetracker.ui.navigation.AppDestination
+import dreammaker.android.expensetracker.ui.navigation.HistoryInputModeNavType
+import dreammaker.android.expensetracker.util.onFirst
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.shareIn
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import rahulstech.android.expensetracker.domain.AccountRepository
-import rahulstech.android.expensetracker.domain.ExpenseRepository
+import rahulstech.android.expensetracker.domain.GroupRepository
 import rahulstech.android.expensetracker.domain.HistoryRepository
-import rahulstech.android.expensetracker.domain.model.Account
-import rahulstech.android.expensetracker.domain.model.Group
-import rahulstech.android.expensetracker.domain.model.History
-import java.time.LocalDate
+import rahulstech.android.expensetracker.domain.model.HistoryType
+import java.math.BigDecimal
 import javax.inject.Inject
+import kotlin.reflect.typeOf
 
 @HiltViewModel
 class HistoryInputViewModel @Inject constructor(
-    private val historyRepo: HistoryRepository,
-    private val accountRepo: AccountRepository
-) : ViewModel() {
+    savedState: SavedStateHandle,
+    private val accountRepo: AccountRepository,
+    private val groupRepo: GroupRepository,
+    private val historyRepo: HistoryRepository
+): ViewModel() {
 
-    private val _historyState = MutableStateFlow<UIState<History>>(UIState.UILoading())
-    val historyState: Flow<UIState<History>?> = _historyState.shareIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(),
-        replay = 0 // once delivered no need to redeliver
+    companion object {
+        private val TAG = HistoryInputViewModel::class.simpleName
+    }
+
+    private val route: AppDestination.HistoryInput = savedState.toRoute(
+        typeMap = mapOf(
+            typeOf<AppDestination.HistoryInput.Mode>() to HistoryInputModeNavType
+        )
     )
-    val history: History? get() =
-        when(_historyState.value) {
-            is UIState.UISuccess<History> -> (_historyState.value as UIState.UISuccess<History>).data
+
+    val isEditing: Boolean
+        get() = route.mode is AppDestination.HistoryInput.Mode.Edit
+
+    private val _uiState = MutableStateFlow(
+        HistoryInputUiState(
+            inputType = route.type,
+            historyType = getInitialHistoryTypeForHistoryInputType(route.type),
+            isEditing = isEditing
+        )
+    )
+
+    val uiState: StateFlow<HistoryInputUiState> = _uiState.asStateFlow()
+
+    private val _uiEffect = Channel<HistoryInputUiEffect>(Channel.BUFFERED)
+
+    val uiEffect: Flow<HistoryInputUiEffect> = _uiEffect.receiveAsFlow()
+
+
+    init {
+        when(route.mode) {
+            is AppDestination.HistoryInput.Mode.Add -> {
+                loadAccounts(route.mode.accountId)
+                loadGroups(route.mode.groupId)
+            }
+
+            is AppDestination.HistoryInput.Mode.Edit -> {
+                loadHistoryById(route.mode.historyId)
+                loadAccounts()
+                loadGroups()
+
+            }
+        }
+    }
+
+    fun handleUiEvent(event: HistoryInputUiEvent) {
+        when(event) {
+            is HistoryInputUiEvent.DateChange -> {
+                _uiState.update {
+                    it.copy(date = event.date)
+                }
+            }
+
+            is HistoryInputUiEvent.AmountChange -> {
+                _uiState.update {
+                    it.copy(
+                        amount = event.amount,
+                        amountError = null
+                    )
+                }
+            }
+
+            is HistoryInputUiEvent.HistoryTypeChange -> {
+                _uiState.update {
+                    it.copy(historyType = event.type)
+                }
+            }
+
+            is HistoryInputUiEvent.NoteChange -> {
+                _uiState.update {
+                    it.copy(note = event.note)
+                }
+            }
+
+            is HistoryInputUiEvent.SourceAccountChange -> {
+                _uiState.update {
+                    it.copy(
+                        sourceAccount = event.account,
+                        sourceAccountError = null
+                    )
+                }
+            }
+
+            is HistoryInputUiEvent.DestinationAccountChange -> {
+                _uiState.update {
+                    it.copy(
+                        destinationAccount = event.account,
+                        destinationAccountError = null
+                    )
+                }
+            }
+
+            is HistoryInputUiEvent.GroupChange -> {
+                _uiState.update {
+                    it.copy(group = event.group)
+                }
+            }
+
+            is HistoryInputUiEvent.Save -> {
+                saveHistory()
+            }
+
+            is HistoryInputUiEvent.AddMore -> {
+                _uiState.update {
+                    it.reset()
+                }
+            }
+
+            is HistoryInputUiEvent.DismissDialog -> {
+                _uiState.update {
+                    it.copy(showDialog = UiDialog.None)
+                }
+            }
+        }
+    }
+
+    private fun loadHistoryById(id: Long) {
+        viewModelScope.launch {
+            historyRepo.getHistoryById(id)
+                .take(1)
+                .collectLatest { loadedHistory ->
+                    loadedHistory?.let { history ->
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                id = history.id,
+                                historyType = history.type,
+                                date = history.date,
+                                note = history.note ?: "",
+                                amount = history.amount.toPlainString(),
+                                sourceAccount = history.primaryAccount,
+                                destinationAccount = history.secondaryAccount,
+                                group = history.group
+                            )
+                        }
+                    } ?: _uiEffect.send(HistoryInputUiEffect.ShowNotFoundAndExit)
+                }
+        }
+
+    }
+
+    private fun loadAccounts(initiallySelectedAccountId: Long? = null) {
+        viewModelScope.launch {
+            accountRepo.getAllAccounts()
+                .onFirst { accounts ->
+                    initiallySelectedAccountId?.let { id ->
+                        val account = accounts.find { it.id == id }
+                        _uiState.update {
+                            it.copy(sourceAccount = account)
+                        }
+                    }
+                }
+                .collectLatest { accounts ->
+                    _uiState.update {
+                        it.copy(isAccountLoading = true)
+                    }
+
+                    val recentAccounts = accounts.sortedByDescending { it.lastUsed }.take(3)
+                    _uiState.update {
+                        it.copy(
+                            isAccountLoading = false,
+                            allAccounts = accounts,
+                            recentAccounts = recentAccounts
+                        )
+                    }
+                }
+        }
+
+    }
+
+    private fun loadGroups(initiallySelectedGroupId: Long? = null) {
+        viewModelScope.launch {
+            groupRepo.getAllGroups()
+                .onFirst { groups ->
+                    initiallySelectedGroupId?.let { id ->
+                        val group = groups.find { it.id == id }
+                        _uiState.update {
+                            it.copy(group=group)
+                        }
+                    }
+                }
+                .collectLatest { groups ->
+                    _uiState.update {
+                        it.copy(isGroupLoading = true)
+                    }
+
+                    val recentGroups = groups.sortedByDescending { it.lastUsed }.take(3)
+                    _uiState.update {
+                        it.copy(
+                            isGroupLoading = false,
+                            allGroups = groups,
+                            recentGroups = recentGroups
+                        )
+                    }
+                }
+        }
+    }
+
+    private fun getInitialHistoryTypeForHistoryInputType(inputType: AppDestination.HistoryInput.Type): HistoryType {
+        return when(inputType) {
+            AppDestination.HistoryInput.Type.CREDIT_DEBIT -> HistoryType.DEBIT
+            AppDestination.HistoryInput.Type.TRANSFER -> HistoryType.TRANSFER
+            AppDestination.HistoryInput.Type.INCOME_EXPENSE -> HistoryType.DEBIT_EXPENSE
+        }
+    }
+
+    private fun saveHistory() {
+        viewModelScope.launch(Dispatchers.IO) {
+            _uiState.update {
+                it.resetInputErrors()
+                    .copy(
+                        isSaving = true,
+                        showDialog = UiDialog.PendingSave
+                    )
+            }
+            val state = _uiState.value
+            val result = validateInput(state)
+            if (result == null) {
+                val history = state.toHistory()
+                try {
+                    if (isEditing) {
+                        historyRepo.editHistory(history)
+                    }
+                    else {
+                        historyRepo.createHistory(history)
+                    }
+
+                    _uiState.update {
+                        it.copy(
+                            isSaving = false,
+                            showDialog = if (!isEditing) UiDialog.AddMore else UiDialog.None
+                        )
+                    }
+                    _uiEffect.send(HistoryInputUiEffect.ShowSaveSuccessful(isEditing))
+                }
+                catch (ex: CancellationException) {
+                    throw  ex
+                }
+                catch (cause: Exception) {
+                    Log.e(TAG, "history save error", cause)
+                    _uiState.update {
+                        it.copy(
+                            isSaving = false,
+                            showDialog = UiDialog.SaveError(cause)
+                        )
+                    }
+                }
+            }
+            else {
+                _uiState.update {
+                    it.resetInputErrors()
+                        .copy(
+                            isSaving = false,
+                            amountError = result.amountError,
+                            sourceAccountError = result.sourceAccountError,
+                            destinationAccountError = result.destinationAccountError,
+                            showDialog = UiDialog.None
+                        )
+                }
+            }
+        }
+    }
+
+    private fun validateInput(state: HistoryInputUiState): ValidationErrorResult? {
+        val amountParsed = state.amount.toBigDecimalOrNull()
+        val destAccount = state.destinationAccount
+        val amountError = when {
+            state.amount.isBlank() -> R.string.error_empty_input
+            amountParsed == null -> R.string.error_non_numeric_input
+            amountParsed <= BigDecimal.ZERO -> R.string.error_negative_numeric_input
             else -> null
         }
-
-    fun findHistory(id: Long) {
-        // history found, no need to find again
-        if (history?.id == id) return
-
-        viewModelScope.launch(Dispatchers.IO) {
-            flow {
-                _historyState.tryEmit(UIState.UILoading())
-                val history = historyRepo.findHistoryById(id)
-                emit(history)
+        val sourceAccountError = if (state.sourceAccount == null) R.string.error_empty_input else null
+        val destinationAccountError = if (state.historyType == HistoryType.TRANSFER) {
+            when {
+                destAccount == null -> R.string.error_empty_input
+                state.sourceAccount?.id == destAccount.id ->  R.string.error_same_account_money_transfer
+                else -> null
             }
-                .catch { error -> _historyState.tryEmit(UIState.UIError(error)) }
-                .collectLatest { history -> _historyState.tryEmit(UIState.UISuccess(history)) }
         }
-    }
+        else null
 
-    private val _saveHistoryState = MutableSharedFlow<UIState<History>>(
-        replay = 0,
-        extraBufferCapacity = 1,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST
-    )
-    val saveHistoryState: Flow<UIState<History>> get() = _saveHistoryState
-
-    fun addHistory(history: History) {
-        viewModelScope.launch(Dispatchers.IO) {
-            flow {
-                _saveHistoryState.tryEmit(UIState.UILoading())
-                val savedHistory = historyRepo.insertHistory(history)
-                emit(savedHistory)
-            }
-                .catch { error -> _saveHistoryState.tryEmit(UIState.UIError(error,history)) }
-                .collect { _saveHistoryState.tryEmit(UIState.UISuccess(it)) }
+        if (amountError == null && sourceAccountError == null && destinationAccountError == null) {
+            return null
         }
-    }
-
-    fun setHistory(history: History) {
-        viewModelScope.launch(Dispatchers.IO) {
-            flow {
-                _saveHistoryState.tryEmit(UIState.UILoading())
-                historyRepo.updateHistory(history)
-                emit(history)
-            }
-                .catch { error -> _saveHistoryState.tryEmit(UIState.UIError(error,history)) }
-                .collect { _saveHistoryState.tryEmit(UIState.UISuccess(it)) }
-        }
-    }
-
-    private val _dateState = MutableStateFlow<LocalDate>(LocalDate.now())
-    val dateState: StateFlow<LocalDate> = _dateState
-
-    private val _accountState = MutableStateFlow<Account?>(null)
-    val accountState: StateFlow<Account?> = _accountState
-
-    private val _groupState = MutableStateFlow<Group?>(null)
-    val groupState: StateFlow<Group?> = _groupState
-
-    fun setDate(date: LocalDate) {
-        _dateState.tryEmit(date)
-    }
-
-    fun getDate(): LocalDate = _dateState.value
-
-    fun setAccountSelection(account: Account?) {
-        _accountState.value = account
-    }
-
-    fun getAccountSelection(): Account? = _accountState.value
-
-    fun setGroup(group: Group?) {
-        _groupState.tryEmit(group)
-    }
-
-    fun getGroup(): Group? {
-        return _groupState.value
-    }
-
-    // default account
-
-    fun setDefaultAccount(account: Account) = accountRepo.setDefaultAccount(account)
-
-    private var _defaultAccountFlow: StateFlow<Account?>? = null
-
-    val defaultAccount: Account? get() = _defaultAccountFlow?.value
-
-    fun getDefaultAccount(): Flow<Account?> {
-        if (null == _defaultAccountFlow) {
-            _defaultAccountFlow = accountRepo.getDefaultAccount()
-                .stateIn(
-                    scope = viewModelScope,
-                    started = SharingStarted.WhileSubscribed(),
-                    initialValue = null
-                )
-        }
-        return _defaultAccountFlow!!
+        return ValidationErrorResult(amountError,sourceAccountError,destinationAccountError)
     }
 }

@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="label_ok">OK</string>
+    <string name="label_cancel">Cancel</string>
+    <string name="label_dismiss">Dismiss</string>
+    <string name="label_yes">Yes</string>
+    <string name="label_no">No</string>
 </resources>

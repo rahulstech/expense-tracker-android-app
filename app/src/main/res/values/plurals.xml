@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="message_account_delete_successful">
+        <item quantity="one">%1$s deleted</item>
+        <item quantity="many">accounts deleted</item>
+    </plurals>
+    <plurals name="message_group_delete_successful">
+        <item quantity="one">%1$s deleted</item>
+        <item quantity="many">groups deleted</item>
+    </plurals>
+    <plurals name="message_account_delete_unsuccessful">
+        <item quantity="one">account not deleted</item>
+        <item quantity="many">accounts not deleted</item>
+    </plurals>
+    <plurals name="message_group_delete_unsuccessful">
+        <item quantity="one">group not deleted</item>
+        <item quantity="many">groups not deleted</item>
+    </plurals>
+    <plurals name="message_warning_delete_account">
+        <item quantity="one">
+            Account %1$s will be deleted permanently.
+            Once deleted you can never restore this account and its histories.
+            Do you still want to proceed?
+        </item>
+        <item quantity="many">
+            %1$d account(s) will be deleted permanently. You can never restore any of these account or its histories.
+            Do you want to proceed?
+        </item>
+    </plurals>
+    <plurals name="message_warning_delete_group">
+        <item quantity="one">
+            Group %1$s will be deleted permanently.
+            Once deleted you can never restore this group and its histories.
+            Do you still want to proceed?
+        </item>
+        <item quantity="many">
+            %1$d group(s) will be deleted permanently. You can never restore any of these group or its histories.
+            Do you want to proceed?
+        </item>
+    </plurals>
+</resources>

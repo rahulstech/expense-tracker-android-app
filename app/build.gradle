@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.kotlin)
     alias(libs.plugins.kapt)
     alias(libs.plugins.hilt.gradle.plugin)
+    alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -14,8 +16,8 @@ android {
         minSdk 26
         //noinspection OldTargetApi
         targetSdk 35
-        versionCode 9
-        versionName "6.2.1"
+        versionCode 11
+        versionName "7.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
@@ -23,20 +25,26 @@ android {
     }
 
     // flavours
-    flavorDimensions += "env"
-    productFlavors {
-        dev {
-            dimension = "env"
-            applicationIdSuffix = ".dev"
-            versionNameSuffix = "-dev"
-        }
-        prod {
-            dimension = "env"
-        }
-    }
+//    flavorDimensions += "env"
+//    productFlavors {
+//        dev {
+//            dimension = "env"
+//            applicationIdSuffix = ".dev"
+//            versionNameSuffix = "-dev"
+//        }
+//        prod {
+//            dimension = "env"
+//        }
+//    }
 
 
     buildTypes {
+
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
+
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -45,6 +53,8 @@ android {
 
     buildFeatures {
         viewBinding true
+        compose true
+        buildConfig true
     }
 
     compileOptions {
@@ -78,23 +88,9 @@ dependencies {
     implementation libs.appcompat
     implementation libs.activity
 
-    // android navigation
-    implementation libs.navigation.fragment
-    implementation libs.navigation.ui
-
     // splash screen compat library, this is useful when app minsdk is below 31
     // starting from android sdk 31 it has built in splashscreen api
     implementation libs.splashscreen
-
-    // ui
-    implementation libs.material
-    implementation libs.constraintlayout
-    implementation libs.viewpager2
-    implementation libs.recyclerview
-    implementation libs.cardview
-
-    // facebook shimmer
-    implementation libs.shimmereffect
 
     // hilt
     implementation libs.hilt.android
@@ -106,11 +102,26 @@ dependencies {
     // paging
     implementation libs.paging.runtime
     implementation libs.paging.runtime.ktx
+    implementation libs.androidx.compose.paging
+
+    // compose
+    implementation libs.androidx.compose.navigation
+    implementation libs.androidx.hilt.navigation.compose
+    implementation libs.androidx.compose.paging
+    implementation libs.kotlinx.serializer
+    implementation libs.androidx.compose.material3
 
     // test
     androidTestImplementation libs.coroutine.test
     androidTestImplementation libs.junit.android
     androidTestImplementation libs.espresso.core
     androidTestImplementation libs.espresso.contrib
-    debugImplementation libs.fragment.test // debugImplementation not androidTestImplementation
+    
+    // compose test
+    androidTestImplementation libs.android.runner
+    androidTestImplementation libs.android.rules
+    androidTestImplementation platform(libs.androidx.compose.bom)
+    androidTestImplementation libs.androidx.compose.ui.test
+    androidTestImplementation libs.androidx.compose.ui.test.junit4
+    debugImplementation libs.androidx.compose.ui.test.manifest
 }
