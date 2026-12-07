@@ -1,18 +1,21 @@
 package dreammaker.android.expensetracker.ui.account.inputaccount
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Done
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
@@ -25,20 +28,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dreammaker.android.expensetracker.R
 import dreammaker.android.expensetracker.core.ui.ExpenseTrackerTheme
-import dreammaker.android.expensetracker.core.ui.component.MessageDialog
 import dreammaker.android.expensetracker.core.ui.component.NavigationUpIcon
-import dreammaker.android.expensetracker.core.ui.component.ProgressDialog
 import dreammaker.android.expensetracker.core.ui.component.ScreenScaffold
 import dreammaker.android.expensetracker.core.ui.component.TopBarIconAction
 import dreammaker.android.expensetracker.core.ui.component.TopBarTitle
-import dreammaker.android.expensetracker.core.ui.component.YesNoDialog
+import dreammaker.android.expensetracker.core.ui.helper.PreviewScreen
 import dreammaker.android.expensetracker.ui.component.AmountTextField
 import dreammaker.android.expensetracker.ui.component.FullScreenLoading
 import dreammaker.android.expensetracker.ui.component.SnackBarCallback
@@ -123,14 +124,11 @@ fun AccountInputScreen(
             }
         },
         actions = {
-            if (!uiState.isLoading) {
-                TopBarIconAction(
-                    Icons.Default.Done,
-                    title = stringResource(R.string.label_save),
-                    enabled = !uiState.isSaving
-                ) {
-                    onUiEvent(AccountInputUiEvent.SaveAccount)
-                }
+            TopBarIconAction(
+                painterResource(R.drawable.ic_help),
+                title = stringResource(R.string.label_help),
+            ) {
+                onUiEvent(AccountInputUiEvent.ShowHelp)
             }
         },
         navigationIcon = {
@@ -139,7 +137,8 @@ fun AccountInputScreen(
     ) {
         if (uiState.isLoading) {
             FullScreenLoading(
-                stringResource(R.string.message_loading)
+                stringResource(R.string.message_loading),
+                modifier = Modifier.padding(16.dp)
             )
         }
         else {
@@ -149,23 +148,31 @@ fun AccountInputScreen(
             )
         }
 
+        if (uiState.showHelp) {
+            HelpComponent {
+                onUiEvent(AccountInputUiEvent.DismissHelp)
+            }
+        }
+
         when (uiState.showDialog) {
 
             is UiDialog.PendingSave -> {
-                PendingSaveDialogComponent()
+                uiState.showDialog.Dialog()
             }
 
             is UiDialog.SaveError -> {
-                SaveErrorDialogComponent(
-                    onDismiss = { onUiEvent(AccountInputUiEvent.DismissDialog) },
-                )
+                uiState.showDialog.Dialog(stringResource(R.string.message_account_save_unsuccessful)) {
+                    onUiEvent(AccountInputUiEvent.DismissDialog)
+                }
             }
 
             is UiDialog.AddMore -> {
-                AddMoreDialogComponent(
-                    onAddMore = { onUiEvent(AccountInputUiEvent.AddMoreAccount) },
-                    onDiscard = {
-                        // TODO: dismiss then exit
+                uiState.showDialog.Dialog(
+                    onAddMore = {
+                        onUiEvent(AccountInputUiEvent.AddMoreAccount)
+                    },
+                    onDismiss = {
+                        // TODO: dismiss the exit
                         onUiEvent(AccountInputUiEvent.DismissDialog)
                         onExit()
                     }
@@ -177,16 +184,41 @@ fun AccountInputScreen(
     }
 }
 
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AccountInputFormComponent(
+private fun HelpComponent(onDismiss: () -> Unit) {
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                stringResource(R.string.label_what_is_account),
+                style = MaterialTheme.typography.titleMedium,
+            )
+
+            Text(
+                stringResource(R.string.message_what_is_account),
+                style = MaterialTheme.typography.bodyLarge
+            )
+        }
+    }
+}
+
+@Composable
+private fun AccountInputFormComponent(
     uiState: AccountInputUiState,
     onUiEvent: (AccountInputUiEvent)-> Unit
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
+        modifier = Modifier.fillMaxSize()
             .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         OutlinedTextField(
             value = uiState.name,
@@ -195,6 +227,11 @@ fun AccountInputFormComponent(
             },
             label = {
                 Text(stringResource(R.string.label_account_name))
+            },
+            placeholder = {
+                Text(
+                    stringResource(R.string.placeholder_account_name),
+                )
             },
             modifier = Modifier.fillMaxWidth(),
             isError = uiState.nameError != null,
@@ -209,8 +246,6 @@ fun AccountInputFormComponent(
             singleLine = true
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
-
         AmountTextField(
             labelText = stringResource(R.string.label_balance),
             value = uiState.balance,
@@ -220,40 +255,25 @@ fun AccountInputFormComponent(
             errorText = uiState.balanceError?.let { stringResource(it) },
             modifier = Modifier.fillMaxWidth()
         )
+
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { onUiEvent(AccountInputUiEvent.SaveAccount) },
+            enabled = !uiState.isSaving,
+            shape = MaterialTheme.shapes.medium,
+            contentPadding = PaddingValues(vertical = 16.dp)
+        ) {
+            Text(
+                stringResource(R.string.label_save),
+                style = MaterialTheme.typography.bodyLarge
+            )
+        }
     }
 }
 
 
-@Composable
-fun PendingSaveDialogComponent() {
-    ProgressDialog(body = stringResource(R.string.message_save_progress))
-}
 
-@Composable
-fun SaveErrorDialogComponent(
-    onDismiss: ()-> Unit
-) {
-    MessageDialog(
-        body = stringResource(R.string.message_account_save_unsuccessful),
-        onDismiss = onDismiss,
-        dismissText = stringResource(dreammaker.android.expensetracker.core.R.string.label_ok),
-    )
-}
-
-@Composable
-fun AddMoreDialogComponent(
-    onAddMore: ()-> Unit,
-    onDiscard: ()-> Unit,
-) {
-    YesNoDialog(
-        header = stringResource(R.string.label_add_more),
-        onYes = onAddMore,
-        onNo = onDiscard,
-        onDismissRequest = onDiscard
-    )
-}
-
-@PreviewLightDark
+@PreviewScreen
 @Composable
 fun AccountInputScreenPreview() {
 
@@ -276,7 +296,23 @@ fun AccountInputScreenPreview() {
             uiState = uiState,
             onNavUp = {},
             onExit = {},
-            onUiEvent = {}
+            onUiEvent = { event ->
+                when(event) {
+                    is AccountInputUiEvent.ShowHelp -> {
+                        uiState = uiState.copy(showHelp = true)
+                    }
+
+                    is AccountInputUiEvent.DismissHelp -> {
+                        uiState = uiState.copy(showHelp = false)
+                    }
+
+                    is AccountInputUiEvent.NameChange -> {
+                        uiState = uiState.copy(name = event.name)
+                    }
+
+                    else -> {}
+                }
+            }
         )
     }
 }

@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dreammaker.android.expensetracker.R
+import dreammaker.android.expensetracker.ui.model.UiDialog
 import dreammaker.android.expensetracker.ui.navigation.AppDestination
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -65,13 +66,25 @@ class GroupInputViewModel @Inject constructor(
                     it.copy(
                         id = 0, name = "",
                         nameError = null, balanceError = null,
-                        showDialog = GroupInputDialogType.None
+                        showDialog = UiDialog.None
                     )
                 }
             }
             is GroupInputUiEvent.DismissDialog -> {
                 _uiState.update {
-                    it.copy(showDialog = GroupInputDialogType.None)
+                    it.copy(showDialog = UiDialog.None)
+                }
+            }
+            
+            is GroupInputUiEvent.ShowHelp -> {
+                _uiState.update {
+                    it.copy(showHelp = true)
+                }
+            }
+            
+            is GroupInputUiEvent.DismissHelp -> {
+                _uiState.update {
+                    it.copy(showHelp = false)
                 }
             }
         }
@@ -103,7 +116,7 @@ class GroupInputViewModel @Inject constructor(
 
     private fun saveGroup() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isSaving = true, showDialog = GroupInputDialogType.PendingSave) }
+            _uiState.update { it.copy(isSaving = true, showDialog = UiDialog.PendingSave) }
             val state = _uiState.value
             val name = state.name
             if (name.isBlank()) {
@@ -112,7 +125,7 @@ class GroupInputViewModel @Inject constructor(
                     it.copy(
                         isSaving = false,
                         nameError = R.string.error_empty_input,
-                        showDialog = GroupInputDialogType.None
+                        showDialog = UiDialog.None
                     )
                 }
             }
@@ -128,7 +141,7 @@ class GroupInputViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isSaving = false,
-                            showDialog = if (it.isEditing) GroupInputDialogType.None else GroupInputDialogType.AddMoreGroup)
+                            showDialog = if (it.isEditing) UiDialog.None else UiDialog.AddMore)
                     }
                     _uiEffect.send(GroupInputUiEffect.ShowGroupSaveSuccessful(state.isEditing))
                 }
@@ -138,7 +151,7 @@ class GroupInputViewModel @Inject constructor(
                 catch (cause: Exception) {
                     Log.e(TAG, "save group error ", cause)
                     _uiState.update {
-                        it.copy(isSaving = false, showDialog = GroupInputDialogType.SaveError(cause))
+                        it.copy(isSaving = false, showDialog = UiDialog.SaveError(cause))
                     }
                 }
             }

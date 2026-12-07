@@ -14,6 +14,9 @@
     <string name="label_add_more">Add More</string>
     <string name="label_view_all">View All</string>
     <string name="label_exit_selection">Exit Selection</string>
+    <string name="label_expand">Expand</string>
+    <string name="label_collapse">Collapse</string>
+    <string name="label_help">Help</string>
 
     <!-- Sorting -->
     <string name="label_sort">Sort</string>
@@ -79,7 +82,7 @@
     <string name="label_this_financial_year">This FY</string>
 
     <!-- Financial Summary & Dashboard -->
-    <string name="label_financial_summary">Financial Summary</string>
+    <string name="label_summary">Summary</string>
     <string name="label_total_balance">Total Balance</string>
     <string name="label_total_credit">Total Credit</string>
     <string name="label_total_debit">Total Debit</string>
@@ -95,6 +98,8 @@
 
     <!-- Symbols & Placeholders -->
     <string name="symbol_rupee">\u20B9</string>
+    <string name="placeholder_account_name">e.g. Wallet</string>
+    <string name="placeholder_group_name">e.g. Grocery</string>
 
     <!-- Progress & Status Messages -->
     <string name="message_loading">Loading…</string>
@@ -123,4 +128,13 @@
     <string name="error_negative_numeric_input">Negative values are not allowed</string>
     <string name="error_same_account_money_transfer">Cannot transfer to the same account</string>
 
+    <!-- -->
+    <string name="label_what_is_account">What is account?</string>
+    <string name="message_what_is_account">
+        Account is a place you store or spend money from — like your physical wallet, a bank account, a credit card, or a payment app.
+    </string>
+    <string name="label_what_is_group">What is group?</string>
+    <string name="message_what_is_group">
+        Group transactions that share the same purpose — like Groceries, Medical Bills, or Job Salary—so you can easily see where your money goes.
+    </string>
 </resources>

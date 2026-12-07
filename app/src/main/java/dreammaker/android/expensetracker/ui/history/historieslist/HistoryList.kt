@@ -49,7 +49,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.paging.compose.itemKey
 import dreammaker.android.expensetracker.R
 import dreammaker.android.expensetracker.core.ui.component.Dropdown
 import dreammaker.android.expensetracker.core.ui.component.DropdownItem
@@ -239,11 +238,11 @@ private fun HistoryListScreen(
                     // history items
                     items(
                         count = histories.itemCount,
-                        key = histories.itemKey { item ->
-                            when (item) {
+                        key = { index ->
+                            when (val item = histories[index]) {
                                 is HistoryListItem.Item -> "item_${item.data.id}"
                                 is HistoryListItem.Header -> "header_${item.data.getMillisInDayStart()}"
-                                is HistoryListItem.Placeholder -> "placeholder_${item.hashCode()}"
+                                else -> "placeholder_$index"
                             }
                         },
                         contentType = { it.javaClass }

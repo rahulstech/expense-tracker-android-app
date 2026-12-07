@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.DrawerValue
@@ -180,7 +180,7 @@ fun HomeScreen(
                 ) {
                     ExtendedFloatingActionButton(
                         onClick = { onNavigateTo(AppDestination.HistoryInput.add(AppDestination.HistoryInput.Type.CREDIT_DEBIT)) },
-                        icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                        icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
                         text = { Text(text = stringResource(R.string.label_add_credit_debit)) },
                         shape = MaterialTheme.shapes.extraLarge,
                         containerColor = MaterialTheme.colorScheme.primary,

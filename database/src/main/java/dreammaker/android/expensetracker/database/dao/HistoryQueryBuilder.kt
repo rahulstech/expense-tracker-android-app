@@ -21,21 +21,30 @@ class HistoryQueryBuilder {
 
     fun build(): SupportSQLiteQuery {
 
-        val table = """
-            `histories` 
-               LEFT JOIN `accounts` 
-                    ON `histories`.`primaryAccountId` = `accounts`.`id` OR `histories`.`secondaryAccountId` = `accounts`.`id` 
-               LEFT JOIN `groups` 
-                    ON `histories`.`groupId` = `groups`.`id`
-        """.trimIndent()
+        // NOTE1: following join is incorrect, it will lead to duplicate entries.
+        // I need to add two separate left joins for each primary and secondary account id
+        //
+        // NOTE 2: i don't need joins at all. because HistoryDetails using @Relation
+        // which is responsible to load the correct accounts and group.
+//        val table = """
+//            `histories`
+//               LEFT JOIN `accounts` AS `pa`
+//                    ON `histories`.`primaryAccountId` = `pa`.`id` OR `histories`.`secondaryAccountId` = `sa`.`id`
+//               LEFT JOIN `groups`
+//                    ON `histories`.`groupId` = `groups`.`id`
+//        """.trimIndent()
+        val table = "`histories`"
 
         val queryBuilder = SupportSQLiteQueryBuilder.builder(table)
 
-        val columns = arrayOf(
-            "`histories`.*",
-            "`accounts`.`id`","`accounts`.`name`",
-            "`groups`.`id`","`groups`.`name`"
-        )
+
+        // since join is not used therefore select only histories columns
+//        val columns = arrayOf(
+//            "`histories`.*",
+//            "`accounts`.`id`","`accounts`.`name`",
+//            "`groups`.`id`","`groups`.`name`"
+//        )
+        val columns = arrayOf("`histories`.*")
         queryBuilder.columns(columns)
 
         where(queryBuilder)
@@ -45,9 +54,6 @@ class HistoryQueryBuilder {
         Log.d(TAG,"build: query = ${query.sql}")
         return query
     }
-
-    @Deprecated(message = "use buildTypeTotals")
-    fun buildTotalCreditDebit(): SupportSQLiteQuery = buildTypeTotals()
 
     fun buildTypeTotals(): SupportSQLiteQuery {
         val queryBuilder = SupportSQLiteQueryBuilder.Companion.builder("`histories`")

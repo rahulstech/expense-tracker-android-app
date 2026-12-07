@@ -2,19 +2,9 @@ package dreammaker.android.expensetracker.ui.group.inputgroup
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
+import dreammaker.android.expensetracker.ui.model.UiDialog
 import rahulstech.android.expensetracker.domain.model.Group
 import java.math.BigDecimal
-
-sealed interface GroupInputDialogType {
-
-    data object None: GroupInputDialogType
-
-    data object PendingSave: GroupInputDialogType
-
-    data class SaveError(val cause: Throwable): GroupInputDialogType
-
-    data object AddMoreGroup: GroupInputDialogType
-}
 
 @Immutable
 data class GroupInputUiState(
@@ -26,7 +16,8 @@ data class GroupInputUiState(
     @param:StringRes val nameError: Int? = null,
     @param:StringRes val balanceError: Int? = null,
     val isSaving: Boolean = false,
-    val showDialog: GroupInputDialogType = GroupInputDialogType.None
+    val showDialog: UiDialog = UiDialog.None,
+    val showHelp: Boolean = false
 ) {
 
     fun toGroup(): Group {
@@ -43,6 +34,10 @@ sealed interface GroupInputUiEvent {
     data object AddMoreGroup: GroupInputUiEvent
 
     data object DismissDialog: GroupInputUiEvent
+
+    data object ShowHelp: GroupInputUiEvent
+
+    data object DismissHelp: GroupInputUiEvent
 }
 
 sealed interface GroupInputUiEffect {

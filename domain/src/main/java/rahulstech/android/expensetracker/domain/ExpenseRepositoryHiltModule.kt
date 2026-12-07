@@ -8,7 +8,6 @@ import rahulstech.android.expensetracker.domain.impl.AccountRepositoryImpl
 import rahulstech.android.expensetracker.domain.impl.ExpenseRepository
 import rahulstech.android.expensetracker.domain.impl.GroupRepositoryImpl
 import rahulstech.android.expensetracker.domain.impl.HistoryRepositoryImpl
-import rahulstech.android.expensetracker.domain.impl.LocalCacheImpl
 import javax.inject.Singleton
 
 @Module
@@ -31,8 +30,4 @@ interface ExpenseRepositoryHiltModule {
     @Binds
     @Singleton
     fun historyRepository(impl: HistoryRepositoryImpl): HistoryRepository
-
-    @Binds
-    @Singleton
-    fun localCache(impl: LocalCacheImpl): LocalCache
 }

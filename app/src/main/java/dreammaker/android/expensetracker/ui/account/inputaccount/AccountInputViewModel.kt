@@ -2,7 +2,6 @@ package dreammaker.android.expensetracker.ui.account.inputaccount
 
 import android.util.Log
 import androidx.annotation.StringRes
-import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -23,62 +22,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import rahulstech.android.expensetracker.domain.AccountRepository
-import rahulstech.android.expensetracker.domain.model.Account
-import java.math.BigDecimal
 import javax.inject.Inject
 
-
-@Immutable
-data class AccountInputUiState(
-    val isEditing: Boolean = false,
-    val isLoading: Boolean = false,
-    val id: Long = 0,
-    val name: String = "",
-    val balance: String = "",
-    @param:StringRes val nameError: Int? = null,
-    @param:StringRes val balanceError: Int? = null,
-    val isSaving: Boolean = false,
-    val showDialog: UiDialog = UiDialog.None
-) {
-    fun reset(): AccountInputUiState {
-        return copy(
-            id = 0,
-            name = "",
-            balance = "",
-            nameError = null,
-            balanceError = null,
-            isSaving = false,
-            showDialog = UiDialog.None
-        )
-    }
-
-    fun toAccount(): Account {
-        val balance = balance.toBigDecimalOrNull() ?: BigDecimal.ZERO
-        return Account(id=id,name=name, balance=balance)
-    }
-}
-
-sealed interface AccountInputUiEvent {
-
-    data object SaveAccount: AccountInputUiEvent
-
-    data class NameChange(val name: String): AccountInputUiEvent
-
-    data class BalanceChange(val balance: String): AccountInputUiEvent
-
-    data object AddMoreAccount: AccountInputUiEvent
-
-    data object DismissDialog: AccountInputUiEvent
-}
-
-sealed interface AccountInputUiEffect {
-
-    data class ShowAccountLoadErrorAndExit(val cause: Throwable): AccountInputUiEffect
-
-    data object ShowAccountNotFoundAndExit: AccountInputUiEffect
-
-    data class ShowSaveSuccessful(val exit: Boolean): AccountInputUiEffect
-}
 
 private data class ValidationErrorResult(
     @param:StringRes val nameError: Int? = null,
@@ -133,6 +78,18 @@ class AccountInputViewModel @Inject constructor(
             is AccountInputUiEvent.DismissDialog -> {
                 _uiState.update {
                     it.copy(showDialog = UiDialog.None)
+                }
+            }
+
+            is AccountInputUiEvent.ShowHelp -> {
+                _uiState.update {
+                    it.copy(showHelp = true)
+                }
+            }
+
+            is AccountInputUiEvent.DismissHelp -> {
+                _uiState.update {
+                    it.copy(showHelp = false)
                 }
             }
         }

@@ -81,7 +81,7 @@ data class HistoryDetails(
         entity = GroupEntity::class,
         entityColumn = "id",
         parentColumn = "groupId",
-        projection = ["id","name"]
+        projection = ["id","name"],
     )
     val group: GroupIdName?
 )

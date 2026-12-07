@@ -4,15 +4,11 @@ import dreammaker.android.expensetracker.database.dao.AccountDao
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import rahulstech.android.expensetracker.domain.AccountRepository
-import rahulstech.android.expensetracker.domain.LocalCache
 import rahulstech.android.expensetracker.domain.model.Account
 import rahulstech.android.expensetracker.domain.model.toAccount
 import java.math.BigDecimal
@@ -20,7 +16,6 @@ import java.time.LocalDateTime
 import javax.inject.Inject
 
 class AccountRepositoryImpl @Inject constructor(
-    private val cache: LocalCache,
     private val accountDao: AccountDao
 ): AccountRepository {
 
@@ -33,9 +28,7 @@ class AccountRepositoryImpl @Inject constructor(
     }
 
     override fun getAccountById(id: Long): Flow<Account?> {
-        return combine(accountDao.findByIdFlow(id), cache.getDefaultAccountIdFlow()) { entity, defaultId ->
-            entity?.toAccount(isDefault = entity.id == defaultId)
-        }.flowOn(Dispatchers.IO)
+        return accountDao.findByIdFlow(id).map { it?.toAccount() }
     }
 
     override fun getAllAccounts(): Flow<List<Account>> {
@@ -89,33 +82,28 @@ class AccountRepositoryImpl @Inject constructor(
 
     override suspend fun removeAccount(id: Long) {
         accountDao.deleteById(id)
-        cache.removeAccountTotalUsed(id)
     }
 
     override suspend fun removeMultipleAccounts(ids: List<Long>) {
         accountDao.deleteMultipleByIds(ids)
-        ids.forEach { cache.removeAccountTotalUsed(it) }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override fun getDefaultAccount(): Flow<Account?> = cache.getDefaultAccountIdFlow().flatMapLatest { id ->
-        if (null == id) {
-            emptyFlow()
-        }
-        else {
-            val account = getAccountById(id).first()
-            flowOf(account)
-        }
+    override fun getDefaultAccount(): Flow<Account?>  {
+        // TODO: implement method
+        return emptyFlow()
     }
-        .flowOn(Dispatchers.IO)
 
-    override fun hasDefaultAccount(): Boolean = null != cache.getDefaultAccountId()
+    override fun hasDefaultAccount(): Boolean {
+        // TODO: implement method
+        return false
+    }
 
     override fun setDefaultAccount(account: Account) {
-        cache.setDefaultAccountId(account.id)
+        // TODO: implement method
     }
 
     override fun removeDefaultAccount() {
-        cache.removeDefaultAccount()
+        // TODO: implement method
     }
 }

@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,7 +59,7 @@ fun CreditDebitInputScreen(
         actions = {
             if (!uiState.isLoading) {
                 TopBarIconAction(
-                    Icons.Default.Check,
+                    Icons.Rounded.Check,
                     enabled = !uiState.isSaving,
                     onClick = { onUiEvent(HistoryInputUiEvent.Save) }
                 )
